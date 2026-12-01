@@ -1174,8 +1174,7 @@ flowchart LR
         user_story: "Camila audita el único SKU de la tarea que sí estaba en repisa; los otros 19 de la categoría están en quiebre total en bodega.",
         nova_flaw: "Nova permite crear tareas para 1 solo producto aislado en vez de exigir el bloque de surtido de la categoría.",
         tc2_solution: "tc2 obligaba a crear el plan a nivel de Marca y Categoría completa (create.py). Cuando Camila entraba al pasillo, la app le listaba los 20 shampoos del surtido. Si 19 estaban vacíos, la app calculaba 5% de cumplimiento de inmediato. Looker mostraba la sala en rojo y la tienda no podía engañar al sistema con 1 solo producto.",
-        fde_impact: "FDE califica la categoría al 100% (Verde) en Looker, pagando bonos a una tienda donde las ventas se desplomaron.",
-        solution: "Configurar las tareas de FDE a nivel de Categoría o exigir un porcentaje de cobertura mínimo del surtido activo."
+        fde_impact: "FDE califica la categoría al 100% (Verde) en Looker, pagando bonos a una tienda donde las ventas se desplomaron."
       },
       {
         id: "GOT-02",
@@ -1187,8 +1186,7 @@ flowchart LR
         user_story: "Andrea (promotora) tuvo licencia médica; Carlos (reponedor de apoyo) ve la tarea en la bolsa compartida, arregla la cabecera y toma fotos impecables.",
         nova_flaw: "Nova entrega las tareas a la bolsa compartida de la sala, pero FDE solo premia al rol estricto configurado en fde_tramo_roles.",
         tc2_solution: "tc2 tenía la regla estricta de acople Rol2Tarea (tareas_diarias.py). La tarea no se tiraba a una bolsa anónima; solo se le asignaba al rol autorizado (Promotora). Si Carlos reemplazaba a Andrea, el supervisor le asignaba el rol en el sistema; FDE reconocía su trabajo y la sala no quedaba en 0%.",
-        fde_impact: "La sala saca 0% de cumplimiento en FDE. Para el informe gerencial nadie visitó la tienda y el equipo es amonestado.",
-        solution: "Restringir la captura en la app móvil estrictamente a los roles autorizados por FDE o flexibilizar el cruce de roles."
+        fde_impact: "La sala saca 0% de cumplimiento en FDE. Para el informe gerencial nadie visitó la tienda y el equipo es amonestado."
       },
       {
         id: "GOT-03",
@@ -1200,8 +1198,7 @@ flowchart LR
         user_story: "El promotor se agacha, limpia la repisa y envía fotos con sus datos móviles, pero su auditoría jamás aparece en el informe.",
         nova_flaw: "Nova acepta crear tareas con códigos inexistentes (HTTP 201) y la app manda product_hierarchy en null en el 100% de los envíos.",
         tc2_solution: "En tc2 el catálogo era relacional estricto. Si subías un Excel con un código inventado o dado de baja, el sistema rechazaba la fila en seco con error visible. Además, la tarea nacía con la categoría amarrada (PlanTomaDatos.Categoria): era físicamente imposible que una respuesta llegara sin saber a qué categoría pertenecía.",
-        fde_impact: "Al no cruzar con el catálogo, FDE no sabe a qué categoría sumarlo y descarta la medición. Horas de promotores perdidas.",
-        solution: "Validar existencia de productos antes de publicar la tarea y estampar la categoría fija en el momento de la ingesta."
+        fde_impact: "Al no cruzar con el catálogo, FDE no sabe a qué categoría sumarlo y descarta la medición. Horas de promotores perdidas."
       },
       {
         id: "GOT-04",
@@ -1213,8 +1210,7 @@ flowchart LR
         user_story: "Dos promotores en la misma tienda el mismo día responden cosas opuestas para la misma cabecera (uno pone Sí, otro No).",
         nova_flaw: "Nova no bloquea el reenvío de respuestas en tareas configuradas con is_unique_measurement = true (Caso C2).",
         tc2_solution: "tc2 validaba medicion_unica con bloqueo transaccional. En cuanto el primer promotor respondía la cabecera a las 10:00 AM, la tarea cambiaba de estado a Cerrada en el servidor y desaparecía del celular del segundo promotor. Si este intentaba sincronizar, la app le avisaba 'Esta tarea ya fue respondida hoy'.",
-        fde_impact: "FDE recibe dos fotos contradictorias del mismo local y fecha, duplicando o sobreescribiendo arbitrariamente la nota.",
-        solution: "Bloquear de forma transaccional el reenvío de un segundo bundle de respuestas en tareas de medición única."
+        fde_impact: "FDE recibe dos fotos contradictorias del mismo local y fecha, duplicando o sobreescribiendo arbitrariamente la nota."
       },
       {
         id: "GOT-05",
@@ -1226,8 +1222,7 @@ flowchart LR
         user_story: "Don Pedro visita el local los martes. Alertas automáticas de quiebre caen los jueves y vencen sin tocarse porque nadie va ese día.",
         nova_flaw: "Nova emite micro-alertas diarias por SKU desvinculadas de la ruta física real y del día de visita del promotor.",
         tc2_solution: "tc2 respetaba el día de ruta del promotor (tareas_diarias.py:564). No tiraba alertas sueltas cualquier día: consolidaba todas las alertas de la semana en 1 sola tarea de categoría programada exactamente para el martes que iba Don Pedro. Don Pedro reponía todo de una sola vez y la Foto del Éxito quedaba perfecta.",
-        fde_impact: "La tienda acumula tareas vencidas y la categoría sale en rojo en FDE, a pesar de que la visita presencial fue impecable.",
-        solution: "Consolidar las alertas predictivas de la categoría en la fecha de visita programada del promotor al supermercado."
+        fde_impact: "La tienda acumula tareas vencidas y la categoría sale en rojo en FDE, a pesar de que la visita presencial fue impecable."
       },
       {
         id: "GOT-06",
@@ -1239,8 +1234,7 @@ flowchart LR
         user_story: "El promotor audita a las 21:30 del último día del mes en Chile para cerrar su meta, pero la visita le cuenta al mes siguiente.",
         nova_flaw: "El servidor de Nova calcula en horario UTC puro (a las 21:00 de Chile ya son las 00:00 del día siguiente en Londres).",
         tc2_solution: "tc2 operaba en hora local de Chile (America/Santiago). Cuando Lucas cerraba su visita a las 21:30 del 31 de marzo, el servidor leía las 21:30 de Santiago. La visita sumaba impecablemente para el cierre de marzo, Lucas cobraba su bono y nadie tenía que pelear por desfases con el meridiano de Greenwich.",
-        fde_impact: "La sala pierde la nota de cierre de mes y el promotor pierde su bono mensual por 1 visita mal atribuida en fecha.",
-        solution: "Utilizar la zona horaria comercial del local (America/Santiago) para determinar el mes y la fecha de corte analítico."
+        fde_impact: "La sala pierde la nota de cierre de mes y el promotor pierde su bono mensual por 1 visita mal atribuida en fecha."
       },
       {
         id: "GOT-07",
@@ -1252,8 +1246,7 @@ flowchart LR
         user_story: "La marca pagó $5.000.000 a la cadena por una Isla VIP en la entrada. En Nova la tarea dice 'Exhibición Pactada' pero sin contrato ni ubicación. El promotor ve un mueble chico arrinconado al fondo, le saca foto y pone 'Cumple'. Walmart cobra el 100% diciendo que la app aprobó, pero la marca pagó una fortuna por un espacio VIP que nunca le entregaron.",
         nova_flaw: "Nova permite crear tareas con exhibition_type = 'AGREED' sin registrar agreement_details (contrato, mueble exacto, ubicación pactada).",
         tc2_solution: "tc2 obligaba a rellenar el contrato, tipo de mueble y vigencia al crear la tarea (create.py:173). Cuando el promotor llegaba a la tienda, la app le decía textualmente: 'Auditar Isla de Entrada Principal pactada por contrato #1042'. Si la isla no estaba en la entrada, marcaba Incumplido y el KAM usaba esa prueba legal para multar a la cadena.",
-        fde_impact: "FDE aprueba ciegamente exhibiciones pagadas en ubicaciones pésimas, impidiendo al KAM multar a la cadena o exigir reembolsos.",
-        solution: "Hacer obligatorios el ID de contrato comercial, tipo de mueble y ubicación pactada en toda tarea de exhibición acordada."
+        fde_impact: "FDE aprueba ciegamente exhibiciones pagadas en ubicaciones pésimas, impidiendo al KAM multar a la cadena o exigir reembolsos."
       },
       {
         id: "GOT-08",
@@ -1265,8 +1258,7 @@ flowchart LR
         user_story: "La góndola aprueba en caras totales de la marca, pero el producto más rentable tiene 0 caras y fue desplazado.",
         nova_flaw: "La plantilla de Facing en Nova captura por Marca general en el mueble, sin detalle obligatorio por SKU.",
         tc2_solution: "En tc2 la tarea de facing permitía desglosar los productos clave de la marca frente a la competencia (FacingMeasureBuilder.js). Si el producto estrella tenía 0 caras en repisa, la tarea reprobaba de inmediato, impidiendo que una marca disfrazara su lineal llenándolo de productos baratos mientras el producto estrella estaba quebrado.",
-        fde_impact: "FDE califica en verde una sala donde los productos prioritarios del cliente fueron canibalizados en el lineal.",
-        solution: "Habilitar la variante FACING_PRODUCTO para auditar caras de los SKUs prioritarios del plan de FDE."
+        fde_impact: "FDE califica en verde una sala donde los productos prioritarios del cliente fueron canibalizados en el lineal."
       },
       {
         id: "GOT-09",
@@ -1278,8 +1270,7 @@ flowchart LR
         user_story: "Al terminar la visita en el pasillo, ni el promotor ni el supervisor saben si la tienda aprobó o reprobó la categoría en FDE.",
         nova_flaw: "En Nova la tarea es muda: solo guarda respuestas crudas; el cálculo de cumplimiento se delega a BigQuery días después.",
         tc2_solution: "El cálculo de cumplimiento se ejecutaba en el propio servidor en el segundo en que se enviaba la respuesta (MA_Ejecuciones/utils.py). Al promotor le salía en pantalla: 'Visita finalizada: 88% Aprobado'. Si algo estaba mal, lo veía antes de salir de la tienda, volvía a la góndola, corregía la exhibición y dejaba la tienda en verde.",
-        fde_impact: "Imposibilidad de corregir quiebres o errores de exhibición en el momento en que el promotor aún está en la tienda.",
-        solution: "Pre-calcular un indicador preliminar de cumplimiento en la app móvil al cerrar el formulario de la visita."
+        fde_impact: "Imposibilidad de corregir quiebres o errores de exhibición en el momento en que el promotor aún está en la tienda."
       }
     ];
 
@@ -1310,8 +1301,7 @@ flowchart LR
           g.user_story.toLowerCase().includes(q) ||
           g.nova_flaw.toLowerCase().includes(q) ||
           g.tc2_solution.toLowerCase().includes(q) ||
-          g.fde_impact.toLowerCase().includes(q) ||
-          g.solution.toLowerCase().includes(q);
+          g.fde_impact.toLowerCase().includes(q);
         return matchesDomain && matchesText;
       });
 
@@ -1322,33 +1312,27 @@ flowchart LR
 
       container.innerHTML = filtered.map(g => {
         return `
-          <div class="card" style="background:var(--surface-card); margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-                <div style="display:flex; gap:6px; align-items:center;">
-                  <span class="badge badge-primary">${g.id}</span>
-                  <span class="badge badge-${g.severity}">${g.severity_label}</span>
-                </div>
-                <span class="badge badge-purple">${g.axis}</span>
+          <div class="card" style="background:var(--surface-card); margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="badge badge-primary">${g.id}</span>
+                <span class="badge badge-${g.severity}">${g.severity_label}</span>
               </div>
-              <h4 style="font-size:15px; font-weight:700; margin-bottom:10px; color:var(--text);">${g.title}</h4>
-              
-              <div style="font-size:12.5px; margin-bottom:8px;">
-                <strong style="color:var(--danger);">👤 En Tienda (Usuario en Nova):</strong> ${g.user_story}
-              </div>
-              <div style="font-size:12.5px; margin-bottom:8px; color:var(--text-muted);">
-                <strong style="color:var(--text);">🔍 Por qué ocurre en Nova:</strong> ${g.nova_flaw}
-              </div>
-              <div style="font-size:12.5px; margin-bottom:8px; background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--success); padding:6px 10px; border-radius:0 6px 6px 0;">
-                <strong style="color:var(--success);">🟢 ¿Qué pasaba en tc2 y por qué sí funcionaba?:</strong> ${g.tc2_solution}
-              </div>
-              <div style="font-size:12.5px; margin-bottom:12px; color:var(--text-muted);">
-                <strong style="color:var(--warning);">💥 Impacto en Foto del Éxito:</strong> ${g.fde_impact}
-              </div>
+              <span class="badge badge-purple">${g.axis}</span>
             </div>
-
-            <div style="border-top:1px solid var(--border); padding-top:10px; font-size:12px; color:var(--primary);">
-              <strong>🛠️ Solución Operativa:</strong> ${g.solution}
+            <h4 style="font-size:15px; font-weight:700; margin-bottom:10px; color:var(--text);">${g.title}</h4>
+            
+            <div style="font-size:12.5px; margin-bottom:8px;">
+              <strong style="color:var(--danger);">👤 En Tienda (Usuario en Nova):</strong> ${g.user_story}
+            </div>
+            <div style="font-size:12.5px; margin-bottom:8px; color:var(--text-muted);">
+              <strong style="color:var(--text);">🔍 Por qué ocurre en Nova:</strong> ${g.nova_flaw}
+            </div>
+            <div style="font-size:12.5px; margin-bottom:8px; background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--success); padding:6px 10px; border-radius:0 6px 6px 0;">
+              <strong style="color:var(--success);">🟢 ¿Qué pasaba en tc2 y por qué sí funcionaba?:</strong> ${g.tc2_solution}
+            </div>
+            <div style="font-size:12.5px; margin-bottom:4px; color:var(--text-muted);">
+              <strong style="color:var(--warning);">💥 Impacto en Foto del Éxito:</strong> ${g.fde_impact}
             </div>
           </div>
         `;
