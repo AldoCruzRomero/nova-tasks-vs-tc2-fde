@@ -817,6 +817,22 @@ flowchart LR
           <div class="story-title">El Rompecabezas de las Cuatro Visitas Desincronizadas</div>
           Don Pedro visita el hipermercado únicamente los días martes. El motor de algoritmos de Nova detectó que faltaba una pasta dental y le mandó la tarea el martes: Don Pedro la resolvió. El miércoles se agotó el cepillo de dientes; el algoritmo generó una tarea para el jueves: Don Pedro no va los jueves, así que nadie la hizo. El viernes se agotó el enjuague bucal. Al cierre de la semana, FDE toma la "Foto del Éxito" y ve una categoría fragmentada con tareas abiertas y vencidas, calificando la sala en rojo, a pesar de que cada vez que Don Pedro pisó la tienda, dejó su góndola impecable al 100%.
         </div>
+
+        <!-- Clarification: ¿Nova genera tareas de forma automática? -->
+        <div class="callout warning" style="margin-top: 14px;">
+          <div class="callout-title" style="color: var(--warning);">
+            <span>💡</span> ¿Nova genera tareas de forma automática? (Teoría vs Realidad Arquitectónica)
+          </div>
+          <p style="font-size: 13px; margin-top: 6px; line-height: 1.55;">
+            <strong>En la teoría (Diseño):</strong> Sí. Modelos de Machine Learning analizan el sell-out y quiebres, generan un archivo Parquet en Cloud Storage con <code>asigna_tarea = 1</code>, y <code>tc4-execution-algorithm-service</code> emite eventos para crear tareas en la app móvil sin intervención humana.
+          </p>
+          <p style="font-size: 13px; margin-top: 6px; line-height: 1.55;">
+            <strong>En la práctica (Operación actual):</strong> <u>No es autónomo</u>. A diferencia de tc2 (que tenía un scheduler interno con CronJobs diarios a las 05:15 AM), en Nova <strong>hay 0 CronJobs desplegados en Kubernetes</strong> (Caso A3 / GAP-ALG-03). El servicio es <em>pasivo</em>: solo genera tareas si un orquestador externo (Airflow / Composer) invoca <code>POST /algorithm/process</code>.
+          </p>
+          <p style="font-size: 13px; margin-top: 6px; line-height: 1.55;">
+            <strong>Por qué causa la fragmentación:</strong> Cuando ese trigger externo corre diariamente, genera micro-alertas por cada SKU aislado fila por fila, en lugar de consolidar el trabajo semanal por categoría adaptado al día de visita real del promotor.
+          </p>
+        </div>
       </div>
 
     </div>
