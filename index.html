@@ -507,7 +507,7 @@
       <button class="tab-btn active" onclick="switchTab('tab-comparativa', this)">📊 Matriz Comparativa (tc2 vs Nova)</button>
       <button class="tab-btn" onclick="switchTab('tab-arquitectura', this)">🏗️ Arquitectura & Desacople FDE</button>
       <button class="tab-btn" onclick="switchTab('tab-problemas', this)">⚠️ Los 5 Problemas de Consistencia</button>
-      <button class="tab-btn" onclick="switchTab('tab-gotchas', this)">🔍 Catálogo de Gotchas (24 Hallazgos)</button>
+      <button class="tab-btn" onclick="switchTab('tab-gotchas', this)">🔍 Catálogo de Gotchas (23 Hallazgos)</button>
       <button class="tab-btn" onclick="switchTab('tab-simulador', this)">🎛️ Simulador de Distorsión FDE</button>
       <button class="tab-btn" onclick="switchTab('tab-soluciones', this)">🚀 Soluciones & Roadmap</button>
     </nav>
@@ -841,7 +841,7 @@ flowchart LR
     <div id="tab-gotchas" class="tab-pane">
       <div class="card">
         <div class="card-title">
-          <span>🔍</span> Catálogo Exhaustivo de Gotchas Técnicos (24 Hallazgos Medidos)
+          <span>🔍</span> Catálogo Exhaustivo de Gotchas Técnicos (23 Hallazgos Medidos)
         </div>
         <p style="color:var(--text-muted); margin-bottom:20px;">
           Inventario de gotchas, desajustes de contratos y fallas de consistencia documentadas entre la definición de tareas en Nova (tc4), el legado de tc2 y el motor analítico de Foto del Éxito (FDE) en BigQuery y SQLMesh.
@@ -855,8 +855,8 @@ flowchart LR
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Dominio:</span>
-            <button class="btn-action active-pill" id="pill-all" onclick="setGotchaDomain('all', this)">Todos (24)</button>
-            <button class="btn-action" onclick="setGotchaDomain('fde', this)">FDE & Analítica (8)</button>
+            <button class="btn-action active-pill" id="pill-all" onclick="setGotchaDomain('all', this)">Todos (23)</button>
+            <button class="btn-action" onclick="setGotchaDomain('fde', this)">FDE & Analítica (7)</button>
             <button class="btn-action" onclick="setGotchaDomain('tareas', this)">Tareas & Ciclo (5)</button>
             <button class="btn-action" onclick="setGotchaDomain('roles', this)">Roles & Asignación (3)</button>
             <button class="btn-action" onclick="setGotchaDomain('seguridad', this)">Multi-tenant (4)</button>
@@ -1216,18 +1216,6 @@ flowchart LR
       },
       {
         id: "GOT-05",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
-        severity: "warning",
-        severity_label: "Alta",
-        title: "CADUCADO sin Mes/Año de Fin Bloquea Meses Futuros (Gotcha 1)",
-        symptom: "Error 422 'Suma de pesos supera el 100%' en meses donde no hay FDEs activas visibles.",
-        cause: "FdeConfig.is_active_in_month evalúa True para configs caducadas si no tienen month_end/year_end. Se suman perpetuamente en validate_month_weight_limit.",
-        risk: "Bloqueo operativo total de nuevas configuraciones de FDE para el tenant.",
-        fix: "Migración de datos para fijar month_end en FdeConfig caducadas y corregir la condición en pesos.py."
-      },
-      {
-        id: "GOT-06",
         domain: "tareas",
         domain_label: "Tareas & Ciclo",
         severity: "warning",
@@ -1239,7 +1227,7 @@ flowchart LR
         fix: "Transicionar de forma transaccional el estado de la tarea a COMPLETED al recibir el primer bundle válido."
       },
       {
-        id: "GOT-07",
+        id: "GOT-06",
         domain: "seguridad",
         domain_label: "Multi-tenant",
         severity: "danger",
@@ -1251,7 +1239,7 @@ flowchart LR
         fix: "Forzar filtro de tenant/organization obligatorio derivado directamente del contexto de seguridad de Istio/JWT."
       },
       {
-        id: "GOT-08",
+        id: "GOT-07",
         domain: "seguridad",
         domain_label: "Multi-tenant",
         severity: "warning",
@@ -1263,7 +1251,7 @@ flowchart LR
         fix: "Rechazar con HTTP 403 Forbidden cualquier discrepancia entre el token JWT y el header x-teamcore-tenant."
       },
       {
-        id: "GOT-09",
+        id: "GOT-08",
         domain: "fde",
         domain_label: "FDE & Analítica",
         severity: "warning",
@@ -1275,7 +1263,7 @@ flowchart LR
         fix: "Actualizar y versionar el resolver canónico del collector para mapear todos los tipos de tarea vigentes."
       },
       {
-        id: "GOT-10",
+        id: "GOT-09",
         domain: "fde",
         domain_label: "FDE & Analítica",
         severity: "purple",
@@ -1287,7 +1275,7 @@ flowchart LR
         fix: "Utilizar timezone de negocio explícita (America/Santiago) en el cálculo de particiones mensuales en Postgres y BigQuery."
       },
       {
-        id: "GOT-11",
+        id: "GOT-10",
         domain: "tareas",
         domain_label: "Tareas & Ciclo",
         severity: "purple",
@@ -1299,7 +1287,7 @@ flowchart LR
         fix: "Validar e imponer bloqueo a nivel de repositorio antes de anexar answer_id si is_unique_measurement es true."
       },
       {
-        id: "GOT-12",
+        id: "GOT-11",
         domain: "seguridad",
         domain_label: "Multi-tenant",
         severity: "purple",
@@ -1311,7 +1299,7 @@ flowchart LR
         fix: "Normalizar de forma estricta los tenant slugs en el gateway para usar únicamente la convención de punto canónica."
       },
       {
-        id: "GOT-13",
+        id: "GOT-12",
         domain: "catalogo",
         domain_label: "Catálogo & Datos",
         severity: "purple",
@@ -1323,7 +1311,7 @@ flowchart LR
         fix: "Foreign keys o validación referencial antes de permitir la publicación de configuraciones en DRAFT."
       },
       {
-        id: "GOT-14",
+        id: "GOT-13",
         domain: "tareas",
         domain_label: "Tareas & Ciclo",
         severity: "purple",
@@ -1335,7 +1323,7 @@ flowchart LR
         fix: "Activar el model_validator de Pydantic en TaskConfigurationCreate tanto para DRAFT como para PUBLISHED."
       },
       {
-        id: "GOT-15",
+        id: "GOT-14",
         domain: "fde",
         domain_label: "FDE & Analítica",
         severity: "warning",
@@ -1347,7 +1335,7 @@ flowchart LR
         fix: "Implementar domain/fde/locales_solape.py y bloquear con HTTP 409 Conflict si hay cruce de salas."
       },
       {
-        id: "GOT-16",
+        id: "GOT-15",
         domain: "fde",
         domain_label: "FDE & Analítica",
         severity: "purple",
@@ -1359,7 +1347,7 @@ flowchart LR
         fix: "Invocar obligatoriamente validate_month_weight_limit en los commands de creación y edición bajo lock transaccional."
       },
       {
-        id: "GOT-17",
+        id: "GOT-16",
         domain: "seguridad",
         domain_label: "Multi-tenant",
         severity: "primary",
@@ -1371,7 +1359,7 @@ flowchart LR
         fix: "Activar JWT_AUTH_MODE=enforce y validar el código fde.escala.edit contra tc4-iam."
       },
       {
-        id: "GOT-18",
+        id: "GOT-17",
         domain: "fde",
         domain_label: "FDE & Analítica",
         severity: "primary",
@@ -1383,7 +1371,7 @@ flowchart LR
         fix: "Extraer el username del token firmado de forma obligatoria en la migración 005 de auditoría."
       },
       {
-        id: "GOT-19",
+        id: "GOT-18",
         domain: "tareas",
         domain_label: "Tareas & Ciclo",
         severity: "purple",
@@ -1395,7 +1383,7 @@ flowchart LR
         fix: "Consolidar las alertas diarias de algoritmo en una tarea resumen por local y categoría como hacía tc2."
       },
       {
-        id: "GOT-20",
+        id: "GOT-19",
         domain: "tareas",
         domain_label: "Tareas & Ciclo",
         severity: "purple",
@@ -1407,7 +1395,7 @@ flowchart LR
         fix: "Habilitar soporte de CHECKLIST en template_service.go y en el parser de hojas de datos de Excel."
       },
       {
-        id: "GOT-21",
+        id: "GOT-20",
         domain: "catalogo",
         domain_label: "Catálogo & Datos",
         severity: "primary",
@@ -1419,7 +1407,7 @@ flowchart LR
         fix: "Ofrecer flag opcional de auto-aprovisionamiento de catálogos en el importador masivo."
       },
       {
-        id: "GOT-22",
+        id: "GOT-21",
         domain: "roles",
         domain_label: "Roles & Asignación",
         severity: "purple",
@@ -1431,7 +1419,7 @@ flowchart LR
         fix: "Habilitar la variante FACING_PRODUCTO con captura por SKU y tipo de mueble en la app móvil."
       },
       {
-        id: "GOT-23",
+        id: "GOT-22",
         domain: "fde",
         domain_label: "FDE & Analítica",
         severity: "purple",
@@ -1443,7 +1431,7 @@ flowchart LR
         fix: "Incorporar el resultado del cómputo de la plantilla en el endpoint de exportación de resultados."
       },
       {
-        id: "GOT-24",
+        id: "GOT-23",
         domain: "tareas",
         domain_label: "Tareas & Ciclo",
         severity: "warning",
