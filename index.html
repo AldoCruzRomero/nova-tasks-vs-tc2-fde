@@ -507,7 +507,7 @@
       <button class="tab-btn active" onclick="switchTab('tab-comparativa', this)">📊 Matriz Comparativa (tc2 vs Nova)</button>
       <button class="tab-btn" onclick="switchTab('tab-arquitectura', this)">🏗️ Arquitectura & Desacople FDE</button>
       <button class="tab-btn" onclick="switchTab('tab-problemas', this)">⚠️ Los 5 Problemas de Consistencia</button>
-      <button class="tab-btn" onclick="switchTab('tab-gotchas', this)">🔍 Catálogo de Gotchas (23 Hallazgos)</button>
+      <button class="tab-btn" onclick="switchTab('tab-gotchas', this)">🔍 Gotchas FDE (Rol · Tarea · Local)</button>
       <button class="tab-btn" onclick="switchTab('tab-simulador', this)">🎛️ Simulador de Distorsión FDE</button>
       <button class="tab-btn" onclick="switchTab('tab-soluciones', this)">🚀 Soluciones & Roadmap</button>
     </nav>
@@ -841,26 +841,24 @@ flowchart LR
     <div id="tab-gotchas" class="tab-pane">
       <div class="card">
         <div class="card-title">
-          <span>🔍</span> Catálogo Exhaustivo de Gotchas Técnicos (23 Hallazgos Medidos)
+          <span>🎯</span> Gotchas de Usuario en Foto del Éxito: Tríada Rol · Tarea · Local
         </div>
         <p style="color:var(--text-muted); margin-bottom:20px;">
-          Inventario de gotchas, desajustes de contratos y fallas de consistencia documentadas entre la definición de tareas en Nova (tc4), el legado de tc2 y el motor analítico de Foto del Éxito (FDE) en BigQuery y SQLMesh.
+          Catálogo centrado <strong>exclusivamente en la experiencia de usuario y de negocio en FDE</strong>. Analiza los 10 desajustes críticos derivados de la tríada operativa: <strong>¿Quién mide? (Rol)</strong>, <strong>¿Qué y cómo se mide? (Tarea y Categoría)</strong> y <strong>¿Dónde y cuándo se mide? (Local y Vigencia)</strong>, eliminando ruido de infraestructura o backend ajeno.
         </p>
 
         <!-- Search & Filter Controls -->
         <div class="sim-panel" style="margin-bottom:20px;">
           <div style="display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
-            <input type="text" id="gotchaSearch" class="btn-action" style="flex:1; min-width:260px; padding:10px 14px; font-size:13.5px; background:var(--surface);" placeholder="🔍 Buscar por código (GOT-01), título, síntoma, regla, archivo..." oninput="filterGotchas()">
+            <input type="text" id="gotchaSearch" class="btn-action" style="flex:1; min-width:260px; padding:10px 14px; font-size:13.5px; background:var(--surface);" placeholder="🔍 Buscar por código, título, rol, tarea, local o síntoma..." oninput="filterGotchas()">
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Dominio:</span>
-            <button class="btn-action active-pill" id="pill-all" onclick="setGotchaDomain('all', this)">Todos (23)</button>
-            <button class="btn-action" onclick="setGotchaDomain('fde', this)">FDE & Analítica (7)</button>
-            <button class="btn-action" onclick="setGotchaDomain('tareas', this)">Tareas & Ciclo (5)</button>
-            <button class="btn-action" onclick="setGotchaDomain('roles', this)">Roles & Asignación (3)</button>
-            <button class="btn-action" onclick="setGotchaDomain('seguridad', this)">Multi-tenant (4)</button>
-            <button class="btn-action" onclick="setGotchaDomain('catalogo', this)">Catálogo & Datos (4)</button>
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Eje FDE:</span>
+            <button class="btn-action active-pill" id="pill-all" onclick="setGotchaDomain('all', this)">Todos (10)</button>
+            <button class="btn-action" onclick="setGotchaDomain('rol', this)">👤 Rol & Ejecución (3)</button>
+            <button class="btn-action" onclick="setGotchaDomain('tarea', this)">📦 Tarea & Categoría (4)</button>
+            <button class="btn-action" onclick="setGotchaDomain('local', this)">🏪 Local & Ruta (3)</button>
           </div>
         </div>
 
@@ -1164,283 +1162,127 @@ flowchart LR
       renderGotchas();
     });
 
-    // ================= GOTCHAS CATALOG DATA & LOGIC =================
+    // ================= GOTCHAS CATALOG DATA & LOGIC (ROL - TAREA - LOCAL) =================
     const GOTCHAS_DATA = [
       {
         id: "GOT-01",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
+        domain: "tarea",
+        axis: "Tarea ↔ Local (Categoría)",
         severity: "danger",
         severity_label: "Crítica",
-        title: "Falsa Compliancia por Denominador Ciego en SQLMesh",
-        symptom: "Salas con 95% de quiebre en surtido obtienen nota 100% en el Semáforo de FDE.",
-        cause: "SQLMesh calcula COUNT(cumple) / COUNT(respuestas). Al crearse la tarea para 1 solo SKU, el denominador es 1 en vez del surtido activo de la categoría.",
-        risk: "Decisiones de bonificación y auditoría de Perfect Store basadas en métricas infladas artificialmente.",
-        fix: "SQLMesh debe normalizar el cálculo contra c.total_active_assortment de la sala en vez del count de respuestas."
+        title: "El Espejismo: 1 Solo SKU Oculta una Categoría Quebrada",
+        user_story: "El promotor audita el único SKU de la tarea que sí estaba en repisa; los otros 19 de la categoría están en quiebre total.",
+        nova_flaw: "Nova permite crear tareas para 1 solo producto aislado en vez de exigir el bloque de surtido de la categoría.",
+        fde_impact: "FDE califica la categoría al 100% (Verde) en Looker, pagando bonos a una tienda donde las ventas se desplomaron.",
+        solution: "Configurar las tareas de FDE a nivel de Categoría o exigir un porcentaje de cobertura mínimo del surtido activo."
       },
       {
         id: "GOT-02",
-        domain: "roles",
-        domain_label: "Roles & Asignación",
+        domain: "rol",
+        axis: "Rol ↔ Tarea ↔ Local",
         severity: "danger",
         severity_label: "Crítica",
-        title: "Descarte Silencioso de Respuestas en BigQuery por fde_tramo_roles",
-        symptom: "Salas auditadas físicamente reportan 0% en el KPI de FDE.",
-        cause: "En Nova las tareas son de bolsa compartida de sala (interpreter/index.ts:668). Si responde un rol no listado en fde_tramo_roles (ej. Reponedor o Supervisor), SQLMesh filtra la fila silenciosamente.",
-        risk: "Pérdida de medición operativa legítima y desmotivación del personal en terreno.",
-        fix: "Vincular las tareas FDE a una restricción estricta de captura en la app móvil o flexibilizar el matching de rol en SQLMesh."
+        title: "El Esfuerzo Invisible: Auditoría Anulada por Rol no Habilitado",
+        user_story: "Un reponedor o personal de apoyo ejecuta la tarea en la sala, ordena la cabecera y toma fotos impecables.",
+        nova_flaw: "Nova entrega las tareas a la bolsa compartida de la sala, pero FDE solo premia al rol estricto configurado en fde_tramo_roles.",
+        fde_impact: "La sala saca 0% de cumplimiento en FDE. Para el informe gerencial nadie visitó la tienda y el equipo es amonestado.",
+        solution: "Restringir la captura en la app móvil estrictamente a los roles autorizados por FDE o flexibilizar el cruce de roles."
       },
       {
         id: "GOT-03",
-        domain: "catalogo",
-        domain_label: "Catálogo & Datos",
+        domain: "tarea",
+        axis: "Tarea ↔ Categoría",
         severity: "danger",
         severity_label: "Crítica",
-        title: "product_hierarchy: null en el 100% de Bundles de QA",
-        symptom: "Respuestas de tareas no se pueden vincular a las categorías auditadas por FDE.",
-        cause: "La app móvil envía product_hierarchy: null (Observación O7). SQLMesh depende de un JOIN tardío con tc4_view_products; si el SKU no cruza, la respuesta queda huérfana.",
-        risk: "Respuestas capturadas en sala no computan en ninguna categoría de FDE.",
-        fix: "Inyectar la jerarquía (category_id, brand_id) en el pipeline de ingesta (task-answers-ingestion-pipeline) antes de persistir."
+        title: "La Auditoría Fantasma: SKU Inexistente sin Categoría",
+        user_story: "El promotor se agacha, limpia la repisa y envía fotos con sus datos móviles, pero su auditoría jamás aparece en el informe.",
+        nova_flaw: "Nova acepta crear tareas con códigos inexistentes (HTTP 201) y la app manda product_hierarchy en null en el 100% de los envíos.",
+        fde_impact: "Al no cruzar con el catálogo, FDE no sabe a qué categoría sumarlo y descarta la medición. Horas de promotores perdidas.",
+        solution: "Validar existencia de productos antes de publicar la tarea y estampar la categoría fija en el momento de la ingesta."
       },
       {
         id: "GOT-04",
-        domain: "catalogo",
-        domain_label: "Catálogo & Datos",
+        domain: "local",
+        axis: "Local ↔ FDE (Superposición)",
         severity: "warning",
         severity_label: "Alta",
-        title: "Aceptación Permisiva de SKUs Inexistentes en Creación (Caso D3)",
-        symptom: "Tareas creadas y respondidas que jamás aparecen en reportes ni en BigQuery.",
-        cause: "configuration-service responde HTTP 201 Created ante SKUs inválidos o dados de baja (Caso D3). El promotor audita un código fantasma que no cruza con el catálogo.",
-        risk: "Tiempo de promotor desperdiciado y brecha invisible en BI.",
-        fix: "Validación síncrona obligatoria contra catalogs-api / PostgreSQL antes de persistir la configuración de tarea."
+        title: "Metas Contradictorias: Sala Asignada a Dos FDEs Paralelas",
+        user_story: "El equipo de tienda recibe dos lineamientos y ponderaciones distintas para la misma categoría en el mismo mes.",
+        nova_flaw: "Nova no valida solapamiento de locales entre configuraciones vigentes de FDE (Brecha B1 de tc2 checklocalsFde).",
+        fde_impact: "Doble cómputo de notas en la misma sala comercial y distorsión de incentivos comerciales en Looker.",
+        solution: "Imponer bloqueo de solapamiento de locales en tc4-fde para impedir que una sala pertenezca a dos tramos simultáneos."
       },
       {
         id: "GOT-05",
-        domain: "tareas",
-        domain_label: "Tareas & Ciclo",
+        domain: "rol",
+        axis: "Rol ↔ Tarea ↔ Local",
         severity: "warning",
         severity_label: "Alta",
-        title: "Tareas Perpetuas en Estado ASSIGNED tras Ser Respondidas (GAP-LFC-01)",
-        symptom: "Las tareas ejecutadas figuran como pendientes en reportes operativos.",
-        cause: "task-service agrega el answer_id al array de respuestas pero no transiciona el status a COMPLETED (Caso C1).",
-        risk: "Inconsistencia de estado en tableros de gestión operativa y reintentos innecesarios.",
-        fix: "Transicionar de forma transaccional el estado de la tarea a COMPLETED al recibir el primer bundle válido."
+        title: "Guerra de Versiones: Medición Única Ignorada entre Promotores",
+        user_story: "Dos promotores en la misma tienda el mismo día responden cosas opuestas para la misma cabecera (uno pone Sí, otro No).",
+        nova_flaw: "Nova no bloquea el reenvío de respuestas en tareas configuradas con is_unique_measurement = true (Caso C2).",
+        fde_impact: "FDE recibe dos fotos contradictorias del mismo local y fecha, duplicando o sobreescribiendo arbitrariamente la nota.",
+        solution: "Bloquear de forma transaccional el reenvío de un segundo bundle de respuestas en tareas de medición única."
       },
       {
         id: "GOT-06",
-        domain: "seguridad",
-        domain_label: "Multi-tenant",
-        severity: "danger",
-        severity_label: "Crítica",
-        title: "Fuga de Respuestas Entre Tenants en GET /answers/ (GAP-SEC-01)",
-        symptom: "Un cliente puede ver respuestas de tiendas de la competencia en QA/Dev.",
-        cause: "router.py:450 solo aplica el filtro de aislamiento si viene el query param opcional company (Observación O1). Con qadiageo.cl devolvió 574 respuestas de qacarozzi.cl.",
-        risk: "Fuga masiva de datos confidenciales entre clientes competidores.",
-        fix: "Forzar filtro de tenant/organization obligatorio derivado directamente del contexto de seguridad de Istio/JWT."
+        domain: "local",
+        axis: "Tarea ↔ Local (Ruta del Promotor)",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "El Rompecabezas Semanal: Tareas Dispersas en Días sin Visita",
+        user_story: "Don Pedro visita el local los martes. Alertas automáticas de quiebre caen los jueves y vencen sin tocarse porque nadie va ese día.",
+        nova_flaw: "Nova emite micro-alertas diarias por SKU desvinculadas de la ruta física real y del día de visita del promotor.",
+        fde_impact: "La tienda acumula tareas vencidas y la categoría sale en rojo en FDE, a pesar de que la visita presencial fue impecable.",
+        solution: "Consolidar las alertas predictivas de la categoría en la fecha de visita programada del promotor al supermercado."
       },
       {
         id: "GOT-07",
-        domain: "seguridad",
-        domain_label: "Multi-tenant",
-        severity: "warning",
-        severity_label: "Alta",
-        title: "Listado de Tareas de Otra Organización vía Header (GAP-SEC-02)",
-        symptom: "Usuario de una organización lista tareas de otra empresa en GET /tasks/.",
-        cause: "Falta de validación estricta entre el claim organization_id del JWT y el header x-teamcore-tenant (Observación O2).",
-        risk: "Exposición de estrategias comerciales y campañas activas de terceros.",
-        fix: "Rechazar con HTTP 403 Forbidden cualquier discrepancia entre el token JWT y el header x-teamcore-tenant."
+        domain: "local",
+        axis: "Local ↔ Tiempo (Corte de Mes)",
+        severity: "purple",
+        severity_label: "Media",
+        title: "La Auditoría Nocturna que Cayó en el Mes Siguiente (Desfase UTC)",
+        user_story: "El promotor audita a las 21:30 del último día del mes en Chile para cerrar su meta, pero la visita le cuenta al mes siguiente.",
+        nova_flaw: "El servidor de Nova calcula en horario UTC puro (a las 21:00 de Chile ya son las 00:00 del día siguiente en Londres).",
+        fde_impact: "La sala pierde la nota de cierre de mes y el promotor pierde su bono mensual por 1 visita mal atribuida en fecha.",
+        solution: "Utilizar la zona horaria comercial del local (America/Santiago) para determinar el mes y la fecha de corte analítico."
       },
       {
         id: "GOT-08",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
-        severity: "warning",
-        severity_label: "Alta",
-        title: "Descarte Silencioso en Collector por Falta de Mapping (GAP-DAT-01)",
-        symptom: "Bundles de respuestas confirmados en NATS nunca llegan a BigQuery.",
-        cause: "En dev, tc4-tasks-event-collector descartó eventos con 'Skipping event: no canonical mapping found in resolver' (Observación O4).",
-        risk: "Pérdida irrecuperable de datos históricos para el pipeline de BI.",
-        fix: "Actualizar y versionar el resolver canónico del collector para mapear todos los tipos de tarea vigentes."
+        domain: "tarea",
+        axis: "Tarea ↔ Local (Acuerdo Comercial)",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Exhibición Pactada sin Contrato: Imposible Auditar el Espacio Pagado",
+        user_story: "El promotor audita una exhibición pero en el reporte nadie puede comprobar si la cadena cumplió el espacio negociado.",
+        nova_flaw: "Nova permite crear tareas con exhibition_type = 'AGREED' sin agreement_details en estado DRAFT (Caso D2).",
+        fde_impact: "FDE no puede auditar el retorno de inversión ni conciliar cobros con la cadena por falta de datos contractuales.",
+        solution: "Exigir los campos de acuerdo comercial, tipo de mueble y obligación en toda tarea de exhibición pactada."
       },
       {
         id: "GOT-09",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
+        domain: "tarea",
+        axis: "Tarea ↔ SKU ↔ Local",
         severity: "purple",
         severity_label: "Media",
-        title: "Desfase de Zona Horaria UTC vs Chile en Medianoche del Día 1",
-        symptom: "Mediciones del último día del mes anterior caen en el mes nuevo o viceversa.",
-        cause: "Origen corre USE_TZ=False con America/Santiago. Nova corre en UTC (Gotcha 9 de FDE). Crons de activación generan desfase de 3 a 4 horas.",
-        risk: "Atribución errónea de puntajes mensuales en cortes de facturación o incentivos.",
-        fix: "Utilizar timezone de negocio explícita (America/Santiago) en el cálculo de particiones mensuales en Postgres y BigQuery."
+        title: "Facing por Marca que Oculta la Pérdida del Producto Estrella",
+        user_story: "La góndola aprueba en caras totales de la marca, pero el producto más rentable tiene 0 caras y fue desplazado.",
+        nova_flaw: "La plantilla de Facing en Nova captura por Marca general en el mueble, sin detalle obligatorio por SKU.",
+        fde_impact: "FDE califica en verde una sala donde los productos prioritarios del cliente fueron canibalizados en el lineal.",
+        solution: "Habilitar la variante FACING_PRODUCTO para auditar caras de los SKUs prioritarios del plan de FDE."
       },
       {
         id: "GOT-10",
-        domain: "tareas",
-        domain_label: "Tareas & Ciclo",
+        domain: "rol",
+        axis: "Tarea ↔ Rol (Promotor / Supervisor)",
         severity: "purple",
         severity_label: "Media",
-        title: "Medición Única Ignorada (Caso C2 / GAP-LFC-02)",
-        symptom: "Respuestas duplicadas o contradictorias en el mismo local y día.",
-        cause: "Tareas con is_unique_measurement = true aceptaron un segundo bundle de respuestas sobre la misma tarea (answer_ids 6 -> 8).",
-        risk: "Contaminación de datos con mediciones dobles que distorsionan el histórico.",
-        fix: "Validar e imponer bloqueo a nivel de repositorio antes de anexar answer_id si is_unique_measurement es true."
-      },
-      {
-        id: "GOT-11",
-        domain: "seguridad",
-        domain_label: "Multi-tenant",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Mismatch de Tenant ID: Guión Bajo vs Punto (GAP-PLT-01)",
-        symptom: "Tarea creada pero no se genera store_role en tc4-actions y cae a DLQ.",
-        cause: "config-service aceptó devloreal_cl (HTTP 201), pero tc4-actions buscó devloreal.cl y falló (Observación O3).",
-        risk: "Tareas huérfanas en la plataforma que nunca se sincronizan al móvil.",
-        fix: "Normalizar de forma estricta los tenant slugs en el gateway para usar únicamente la convención de punto canónica."
-      },
-      {
-        id: "GOT-12",
-        domain: "catalogo",
-        domain_label: "Catálogo & Datos",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Configuraciones Activas con Tipos de Mueble Inexistentes",
-        symptom: "La app móvil no muestra el mueble o crashea al renderizar la tarea.",
-        cause: "En QA, 7 configuraciones apuntan a tipos de muebles eliminados o inexistentes en la base de datos (Observación O6).",
-        risk: "Promotores bloqueados sin poder completar auditorías en sala.",
-        fix: "Foreign keys o validación referencial antes de permitir la publicación de configuraciones en DRAFT."
-      },
-      {
-        id: "GOT-13",
-        domain: "tareas",
-        domain_label: "Tareas & Ciclo",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Exhibición Pactada sin Agreement Details Aceptada (Caso D2)",
-        symptom: "Tareas de exhibición pactada sin nombre de acuerdo ni obligación legal.",
-        cause: "exhibition_type = 'AGREED' sin agreement_details respondió 201 en estado DRAFT (Caso D2 / GAP-VAR-03).",
-        risk: "Pérdida de trazabilidad legal en auditorías de trade marketing.",
-        fix: "Activar el model_validator de Pydantic en TaskConfigurationCreate tanto para DRAFT como para PUBLISHED."
-      },
-      {
-        id: "GOT-14",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
-        severity: "warning",
-        severity_label: "Alta",
-        title: "Falta de Validación de Solapamiento de Locales (Brecha B1)",
-        symptom: "Un mismo local está asignado a dos FDEs vigentes en el mismo mes.",
-        cause: "tc2 ejecutaba checklocalsFde y ofrecía resolver conflictos. Nova no valida solapes al crear/editar tramos (Brecha B1).",
-        risk: "Doble cómputo y ponderación duplicada de notas para una misma sala comercial.",
-        fix: "Implementar domain/fde/locales_solape.py y bloquear con HTTP 409 Conflict si hay cruce de salas."
-      },
-      {
-        id: "GOT-15",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Límite de Peso Mensual Huérfana de Invocación (Brecha B2)",
-        symptom: "FDEs de un mismo mes pueden sumar más de 100% en tiempo de creación.",
-        cause: "La función validate_month_weight_limit existe en el dominio pero ningún endpoint la invoca en runtime (Brecha B2).",
-        risk: "Puntaje máximo de sala superior a 100 puntos en dashboards ejecutivos.",
-        fix: "Invocar obligatoriamente validate_month_weight_limit en los commands de creación y edición bajo lock transaccional."
-      },
-      {
-        id: "GOT-16",
-        domain: "seguridad",
-        domain_label: "Multi-tenant",
-        severity: "primary",
-        severity_label: "Baja",
-        title: "Escala Semáforo sin Validación de Grupo Autorizado (Brecha B3)",
-        symptom: "Cualquier usuario autenticado de la organización puede alterar umbrales.",
-        cause: "tc2 exigía grupo fde_editar_escala. Nova no valida permiso fino fuera de modo enforce de IAM (Brecha B3).",
-        risk: "Cambio no autorizado de metas de bonificación de tiendas.",
-        fix: "Activar JWT_AUTH_MODE=enforce y validar el código fde.escala.edit contra tc4-iam."
-      },
-      {
-        id: "GOT-17",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
-        severity: "primary",
-        severity_label: "Baja",
-        title: "Falta de Trazabilidad en Auditoría de Cancelación (Brecha B4)",
-        symptom: "Modificaciones críticas en FDE no dejan registro de qué usuario las realizó.",
-        cause: "En modo off/log de JWT, el autor se registra como 'servicio' anónimo en fde.fde_log_usuario.",
-        risk: "Incumplimiento de políticas de auditoría interna SOX/SOC2.",
-        fix: "Extraer el username del token firmado de forma obligatoria en la migración 005 de auditoría."
-      },
-      {
-        id: "GOT-18",
-        domain: "tareas",
-        domain_label: "Tareas & Ciclo",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Fragmentación Temporal en Tareas de Algoritmo (Regla R8)",
-        symptom: "Calificaciones de FDE desincronizadas entre salas similares.",
-        cause: "Al generar 1 tarea por cada fila de local+SKU, el promotor responde alertas en días distintos, diluyendo la foto integral de la visita.",
-        risk: "Comparativas injustas de Perfect Store entre salas de alta y baja frecuencia de visita.",
-        fix: "Consolidar las alertas diarias de algoritmo en una tarea resumen por local y categoría como hacía tc2."
-      },
-      {
-        id: "GOT-19",
-        domain: "tareas",
-        domain_label: "Tareas & Ciclo",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Rechazo de Tareas CHECKLIST en Importador Excel (Caso C7)",
-        symptom: "Error 400 task_type 'CHECKLIST' no soportado al subir plantillas masivas.",
-        cause: "tc4-execution-importer-service tiene una lista cerrada en task_type.go que solo admite EXHIBITION, PROMOTION y FACING.",
-        risk: "Imposibilidad de migrar masivamente tareas de auditoría de encuestas.",
-        fix: "Habilitar soporte de CHECKLIST en template_service.go y en el parser de hojas de datos de Excel."
-      },
-      {
-        id: "GOT-20",
-        domain: "catalogo",
-        domain_label: "Catálogo & Datos",
-        severity: "primary",
-        severity_label: "Baja",
-        title: "Falta de Auto-creación de Tipos de Promoción en Carga (Caso P2)",
-        symptom: "Rechazo con error 400 de filas con tipos de promoción nuevos en campañas masivas.",
-        cause: "tc2 usaba get_or_create. Nova exige que el tipo ya exista en promotion_type_repository.",
-        risk: "Fricción operativa para equipos de trade marketing durante lanzamientos express.",
-        fix: "Ofrecer flag opcional de auto-aprovisionamiento de catálogos en el importador masivo."
-      },
-      {
-        id: "GOT-21",
-        domain: "roles",
-        domain_label: "Roles & Asignación",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Facing Medido a Nivel de Marca vs FDE Evaluado por SKU",
-        symptom: "Imposibilidad de auditar el share de caras de un producto específico en FDE.",
-        cause: "La plantilla estándar de FACING en Nova captura por marca (Columna D), no por SKU (GAP-VAR-06).",
-        risk: "Incompatibilidad con KPIs de Perfect Store que exigen share de lineal por SKU estratégico.",
-        fix: "Habilitar la variante FACING_PRODUCTO con captura por SKU y tipo de mueble en la app móvil."
-      },
-      {
-        id: "GOT-22",
-        domain: "fde",
-        domain_label: "FDE & Analítica",
-        severity: "purple",
-        severity_label: "Media",
-        title: "Desaparición del Cumplimiento en Descarga de Resultados (Caso C4)",
-        symptom: "Reportes descargados por usuarios operativos no traen si la tarea cumplió o no.",
-        cause: "POST /tasks/download/ genera hoja 'Resultados' con 13 columnas pero ninguna de cumplimiento (Brecha E8).",
-        risk: "Los supervisores en terreno no pueden validar qué tiendas alcanzaron la meta sin entrar a BI.",
-        fix: "Incorporar el resultado del cómputo de la plantilla en el endpoint de exportación de resultados."
-      },
-      {
-        id: "GOT-23",
-        domain: "tareas",
-        domain_label: "Tareas & Ciclo",
-        severity: "warning",
-        severity_label: "Alta",
-        title: "Cero CronJobs Desplegados para Algoritmos (GAP-ALG-03)",
-        symptom: "Alertas de quiebre y sobrestock no se calculan diariamente sin gatillo manual.",
-        cause: "En Kubernetes de dev y qa hay 0 CronJobs con prefijo 'algor'. Solo corren si un servicio llama al endpoint (Caso A3).",
-        risk: "Ausencia total de tareas inteligentes para promotores en clientes de Nova.",
-        fix: "Desplegar CronJob programado en GKE que invoque POST /algorithm/process de forma periódica a las 05:00."
+        title: "Ceguera Operativa en Sala: Desaparición del Cumplimiento Inmediato",
+        user_story: "Al terminar la visita en el pasillo, ni el promotor ni el supervisor saben si la tienda aprobó o reprobó la categoría en FDE.",
+        nova_flaw: "En Nova la tarea es muda: solo guarda respuestas crudas; el cálculo de cumplimiento se delega a BigQuery días después.",
+        fde_impact: "Imposibilidad de corregir quiebres o errores de exhibición en el momento en que el promotor aún está en la tienda.",
+        solution: "Pre-calcular un indicador preliminar de cumplimiento en la app móvil al cerrar el formulario de la visita."
       }
     ];
 
@@ -1468,10 +1310,10 @@ flowchart LR
         const matchesText = !q || 
           g.id.toLowerCase().includes(q) ||
           g.title.toLowerCase().includes(q) ||
-          g.symptom.toLowerCase().includes(q) ||
-          g.cause.toLowerCase().includes(q) ||
-          g.risk.toLowerCase().includes(q) ||
-          g.fix.toLowerCase().includes(q);
+          g.user_story.toLowerCase().includes(q) ||
+          g.nova_flaw.toLowerCase().includes(q) ||
+          g.fde_impact.toLowerCase().includes(q) ||
+          g.solution.toLowerCase().includes(q);
         return matchesDomain && matchesText;
       });
 
@@ -1489,23 +1331,23 @@ flowchart LR
                   <span class="badge badge-primary">${g.id}</span>
                   <span class="badge badge-${g.severity}">${g.severity_label}</span>
                 </div>
-                <span class="badge badge-purple">${g.domain_label}</span>
+                <span class="badge badge-purple">${g.axis}</span>
               </div>
               <h4 style="font-size:15px; font-weight:700; margin-bottom:10px; color:var(--text);">${g.title}</h4>
               
               <div style="font-size:12.5px; margin-bottom:8px;">
-                <strong style="color:var(--danger);">⚠️ Síntoma:</strong> ${g.symptom}
+                <strong style="color:var(--danger);">👤 En Tienda (Usuario):</strong> ${g.user_story}
               </div>
               <div style="font-size:12.5px; margin-bottom:8px; color:var(--text-muted);">
-                <strong style="color:var(--text);">🔍 Causa:</strong> ${g.cause}
+                <strong style="color:var(--text);">🔍 Por qué ocurre en Nova:</strong> ${g.nova_flaw}
               </div>
               <div style="font-size:12.5px; margin-bottom:12px; color:var(--text-muted);">
-                <strong style="color:var(--warning);">💥 Riesgo:</strong> ${g.risk}
+                <strong style="color:var(--warning);">💥 Impacto en Foto del Éxito:</strong> ${g.fde_impact}
               </div>
             </div>
 
             <div style="border-top:1px solid var(--border); padding-top:10px; font-size:12px; color:var(--primary);">
-              <strong>🛠️ Solución:</strong> ${g.fix}
+              <strong>🛠️ Solución Operativa:</strong> ${g.solution}
             </div>
           </div>
         `;

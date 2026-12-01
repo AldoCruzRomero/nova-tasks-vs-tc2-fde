@@ -35,33 +35,20 @@ Si bien esta decisión otorga flexibilidad a la operación en sala, introduce **
 
 ---
 
-## 🔍 Catálogo de los 23 Gotchas Identificados
+## 🎯 Catálogo de los 10 Gotchas de Usuario en FDE (Tríada Rol · Tarea · Local)
 
-El dashboard clasifica e indexa 23 gotchas técnicos medidos en código y QA:
+Foto del Éxito se fundamenta estrictamente en tres preguntas operativas: **¿Quién mide? (Rol)**, **¿Qué y cómo se mide? (Tarea y Categoría)** y **¿Dónde y cuándo se mide? (Local y Vigencia)**. El catálogo documenta los 10 desajustes críticos a nivel de usuario en tienda:
 
-1. **GOT-01 (Crítica · FDE):** Falsa compliancia por denominador ciego en SQLMesh (`COUNT(cumple) / COUNT(respuestas)`).
-2. **GOT-02 (Crítica · Roles):** Descarte silencioso de respuestas en BigQuery por no coincidir con `fde_tramo_roles`.
-3. **GOT-03 (Crítica · Catálogo):** `product_hierarchy: null` en el 100% de bundles de respuestas en QA (Observación O7).
-4. **GOT-04 (Alta · Catálogo):** Aceptación permisiva de SKUs inexistentes en creación con HTTP 201 (Caso D3).
-5. **GOT-05 (Alta · Tareas):** Tareas perpetuas en estado `ASSIGNED` tras ser respondidas (Caso C1 / GAP-LFC-01).
-6. **GOT-06 (Crítica · Seguridad):** Fuga de respuestas entre tenants en `GET /answers/` sin parámetro company (Observación O1 / GAP-SEC-01).
-7. **GOT-07 (Alta · Seguridad):** Listado de tareas de otra organización manipulando el header `x-teamcore-tenant` (Observación O2).
-8. **GOT-08 (Alta · FDE):** Descarte de eventos en collector por falta de canonical mapping (Observación O4 / GAP-DAT-01).
-9. **GOT-09 (Media · FDE):** Desfase horario UTC vs Chile en la medianoche del día 1 de activación (Gotcha 9 de FDE).
-10. **GOT-10 (Media · Tareas):** Medición única ignorada con `is_unique_measurement = true` (Caso C2 / GAP-LFC-02).
-11. **GOT-11 (Media · Seguridad):** Mismatch de tenant ID con guión bajo vs punto que bloquea `store_role` (Observación O3).
-12. **GOT-12 (Media · Catálogo):** Configuraciones activas que apuntan a muebles inexistentes en catálogo (Observación O6).
-13. **GOT-13 (Media · Tareas):** Exhibición pactada sin `agreement_details` aceptada en DRAFT (Caso D2 / GAP-VAR-03).
-14. **GOT-14 (Alta · FDE):** Ausencia de validación de solapamiento de locales entre FDEs vigentes (Brecha B1).
-15. **GOT-15 (Media · FDE):** Función de límite de peso mensual huérfana de llamada en runtime (Brecha B2).
-16. **GOT-16 (Baja · Seguridad):** Edición de escala Semáforo sin validación del grupo `fde_editar_escala` (Brecha B3).
-17. **GOT-17 (Baja · FDE):** Auditoría de cancelación de tramos atribuida a `servicio` anónimo (Brecha B4).
-18. **GOT-18 (Media · Algoritmo):** Fragmentación temporal de alertas de algoritmo dispersas en la semana (Regla R8).
-19. **GOT-19 (Media · Tareas):** Rechazo de plantillas masivas tipo CHECKLIST con HTTP 400 (Caso C7 / GAP-VAR-01).
-20. **GOT-20 (Baja · Catálogo):** Falta de auto-creación de tipos de promoción nuevos en importación masiva (Caso P2).
-21. **GOT-21 (Media · Roles):** Plantilla de Facing captura por Marca mientras FDE evalúa por SKU (GAP-VAR-06).
-22. **GOT-22 (Media · FDE):** Desaparición de columna de cumplimiento en reportes descargados (Caso C4 / Brecha E8).
-23. **GOT-23 (Alta · Algoritmo):** Cero CronJobs desplegados en GKE para la corrida automática de algoritmos (Caso A3 / GAP-ALG-03).
+1. **GOT-01 (Crítica · Tarea ↔ Local/Categoría):** *El Espejismo del SKU Único.* El promotor audita 1 solo SKU que sí estaba en repisa; FDE califica la categoría al 100% (Verde) en Looker a pesar de que los otros 19 SKUs de la sala están en quiebre total.
+2. **GOT-02 (Crítica · Rol ↔ Tarea ↔ Local):** *El Esfuerzo Invisible.* Un reponedor o personal de apoyo ejecuta la tarea en la sala (bolsa compartida), pero FDE solo premia al rol "Promotor". La medición se descarta silenciosamente y la tienda saca 0%.
+3. **GOT-03 (Crítica · Tarea ↔ Categoría):** *La Auditoría Fantasma.* Tareas creadas con SKUs inexistentes o mal tipeados (aceptadas por Nova con HTTP 201) y enviadas sin jerarquía (`product_hierarchy: null`). No cruzan con el catálogo y la auditoría desaparece del informe de FDE.
+4. **GOT-04 (Alta · Local ↔ FDE):** *Metas Contradictorias por Solapamiento de Locales.* Dos configuraciones de FDE activas en el mismo mes incluyen la misma sala comercial sin validación de cruces (Brecha B1), generando doble cómputo de notas.
+5. **GOT-05 (Alta · Rol ↔ Tarea ↔ Local):** *Guerra de Versiones por Medición Única Ignorada.* Dos promotores en la misma tienda responden cosas contradictorias para la misma tarea el mismo día. Nova no bloquea el reenvío y FDE recibe dos fotos opuestas.
+6. **GOT-06 (Alta · Tarea ↔ Local/Ruta):** *El Rompecabezas Semanal de Algoritmo.* Alertas diarias emitidas en días donde el promotor no tiene visita programada. La tienda acumula tareas vencidas y sale en rojo en FDE a pesar de que las visitas reales fueron perfectas.
+7. **GOT-07 (Media · Local ↔ Tiempo):** *La Auditoría Nocturna que Cayó en el Mes Siguiente.* Auditorías realizadas a las 21:30 en Chile el último día del mes caen en la canasta del mes siguiente por desfase con el horario UTC del servidor de Nova.
+8. **GOT-08 (Media · Tarea ↔ Local/Contrato):** *Exhibición Pactada sin Acuerdo Comercial.* Tareas creadas sin datos del contrato comercial ni obligación pactada con la cadena. En FDE es imposible verificar si el supermercado cumplió el espacio pagado.
+9. **GOT-09 (Media · Tarea ↔ SKU ↔ Local):** *Facing por Marca que Oculta la Pérdida del Producto Estrella.* La tarea de facing solo cuenta caras de la Marca en general: la tienda aprueba en FDE aunque el SKU más rentable haya sido desplazado del lineal.
+10. **GOT-10 (Media · Tarea ↔ Rol):** *Ceguera Operativa en Sala.* En Nova la tarea no calcula cumplimiento en la visita; el promotor y el supervisor quedan a ciegas en la sala hasta que el pipeline de BI procesa los datos días después en la central.
 
 ---
 
