@@ -399,6 +399,39 @@
       overflow-x: auto;
     }
 
+    /* Humanized Story Boxes */
+    .story-box {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(56, 189, 248, 0.06) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .story-title {
+      font-weight: 700;
+      color: #c084fc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .story-persona {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+      margin-bottom: 8px;
+    }
+
     /* Footer */
     footer {
       text-align: center;
@@ -663,6 +696,13 @@ LEFT JOIN catalog_category_assortment c USING(local_id, category_id)
 GROUP BY 1, 2, 3;</code></pre>
           </div>
         </div>
+
+        <!-- Humanized Story 1 -->
+        <div class="story-box">
+          <div class="story-persona">🎭 En el Pasillo · Promotora Camila & Supervisor Matías</div>
+          <div class="story-title">El Espejismo del Shampoo 100%</div>
+          Camila llega a las 09:00 al supermercado. La marca tiene 20 variedades de shampoo en el lineal; 19 están totalmente quebradas en la bodega y el pasillo luce desierto. Pero Nova le asignó una tarea creada para <strong>1 solo producto</strong>: <em>Shampoo Anticaspa 400ml</em>. De ese producto milagrosamente quedaban 2 botellas en la repisa. Camila le toma foto, marca "Cumple" y se va en 2 minutos con su tarea en verde. En la oficina central, el dashboard de Looker enciende una luz <strong>Verde brillante (100% en Foto del Éxito)</strong> para esa sala. Matías aprueba el pago del bono del mes convencido de que la sala estuvo perfecta, mientras el KAM de la cadena llama furioso el lunes porque las ventas reales de shampoos se desplomaron un 40% en esa sala.
+        </div>
       </div>
 
       <!-- Problema 2 -->
@@ -696,6 +736,13 @@ flowchart LR
             </div>
           </div>
         </div>
+
+        <!-- Humanized Story 2 -->
+        <div class="story-box">
+          <div class="story-persona">🎭 En la Sala · Carlos el Reponedor de Apoyo</div>
+          <div class="story-title">El Esfuerzo Invisible de Carlos</div>
+          Andrea, la promotora oficial contratada para la marca, tuvo una emergencia médica y no pudo asistir a la sala. Carlos, un reponedor de una agencia externa de apoyo, ve en la app móvil que en la "bolsa compartida" de la tienda hay una tarea pendiente de exhibición en cabecera. Carlos dedica 45 minutos a ordenar los productos, limpiar los flejes, montar el material POP y subir fotos impecables. Físicamente la góndola quedó de catálogo. Sin embargo, a final de mes, FDE califica a la sala con <strong>0% de cumplimiento (Rojo)</strong>. ¿Por qué? FDE estaba configurado para auditar exclusivamente al rol "Promotora". En BigQuery, el query descartó automáticamente el trabajo de Carlos porque su rol no coincidía con <code>fde_tramo_roles</code>. Para el sistema analítico, nadie fue a la sala y el equipo es amonestado injustamente.
+        </div>
       </div>
 
       <!-- Problema 3 -->
@@ -728,6 +775,13 @@ flowchart LR
 }</code></pre>
           </div>
         </div>
+
+        <!-- Humanized Story 3 -->
+        <div class="story-box">
+          <div class="story-persona">🎭 En la Oficina de BI · Sofía la Analista de Datos</div>
+          <div class="story-title">El Misterio de las 400 Fotos Fantasma</div>
+          Sofía está cerrando el mes para un importante cliente de licores. Nota que de 1.200 auditorías que los promotores enviaron con fotos y comentarios desde el celular, 400 no aparecen por ningún lado en el reporte ejecutivo de FDE. Al meterse a la base de datos descubre que el campo <code>product_hierarchy</code> viene en <code>null</code> en todas las filas. Para peor, alguien en Trade Marketing creó tareas masivas usando un código antiguo copiado de un Excel viejo (código que Nova aceptó sin chistar con HTTP 201, Caso D3). Como ese código no cruza con la tabla de productos de PostgreSQL, esas 400 auditorías quedaron en el limbo: las fotos existen en GCS, pero FDE no tiene idea a qué categoría sumarlas y las elimina silenciosamente del informe mensual.
+        </div>
       </div>
 
       <!-- Problema 4 -->
@@ -739,6 +793,13 @@ flowchart LR
           En tc2, la tarea cerraba su ciclo calculando si el plan cumplió o no según reglas de negocio embebidas en el backend de tareas (<code>MA_Ejecuciones/utils.py</code>). En Nova, la tarea es agnóstica a la regla de negocio: solo guarda respuestas a preguntas de formulario dinámico (<code>answers: [{question_id, value}]</code>).<br>
           Esto obliga al equipo de Datos a duplicar y mantener la lógica de validación de cada plantilla dentro de modelos de SQLMesh en <code>tc4-data-pipeline</code>, creando divergencias si una plantilla cambia pesos o condiciones en <code>form_template</code>.
         </p>
+
+        <!-- Humanized Story 4 -->
+        <div class="story-box">
+          <div class="story-persona">🎭 En Data Engineering · Kevin el Ingeniero de Pipelines</div>
+          <div class="story-title">El Programador que Tuvo que Adivinar el Negocio a las 3:00 AM</div>
+          En tc2, la propia tarea calculaba en el servidor si la exhibición aprobó o reprobó (ej. "85% de cumplimiento"). En Nova, la tarea solo manda una bolsa de respuestas crudas tipo <code>q1='SI', q2='NO', q3='4'</code>. Cuando Kevin tuvo que construir el modelo en SQLMesh para calcular la nota de la tienda, tuvo que sentarse a adivinar la intención de negocio: si el promotor marcó "NO" en la pregunta 2, ¿reprobaba toda la sala o solo perdía 5 puntos? Cuando el analista de marketing modifica un peso en el formulario web, nadie le avisa a BigQuery: la app dice una cosa y el reporte de gerencia dice otra totalmente distinta.
+        </div>
       </div>
 
       <!-- Problema 5 -->
@@ -749,6 +810,13 @@ flowchart LR
         <p style="color:var(--text-muted); font-size:13.5px;">
           tc2 consolidaba las alertas de algoritmos (quiebres, presencia, sobrestock) en una sola tarea al inicio de la jornada por categoría. Nova emite eventos atómicos por cada local+producto. Si un promotor responde 2 productos el martes y 3 el viernes, la foto semanal de la categoría queda fragmentada temporalmente, rompiendo la noción de <em>"Foto del Éxito"</em> que exige una instantánea sincronizada de la góndola en la visita.
         </p>
+
+        <!-- Humanized Story 5 -->
+        <div class="story-box">
+          <div class="story-persona">🎭 En la Ruta Semanal · Don Pedro el Mercaderista</div>
+          <div class="story-title">El Rompecabezas de las Cuatro Visitas Desincronizadas</div>
+          Don Pedro visita el hipermercado únicamente los días martes. El motor de algoritmos de Nova detectó que faltaba una pasta dental y le mandó la tarea el martes: Don Pedro la resolvió. El miércoles se agotó el cepillo de dientes; el algoritmo generó una tarea para el jueves: Don Pedro no va los jueves, así que nadie la hizo. El viernes se agotó el enjuague bucal. Al cierre de la semana, FDE toma la "Foto del Éxito" y ve una categoría fragmentada con tareas abiertas y vencidas, calificando la sala en rojo, a pesar de que cada vez que Don Pedro pisó la tienda, dejó su góndola impecable al 100%.
+        </div>
       </div>
 
     </div>
