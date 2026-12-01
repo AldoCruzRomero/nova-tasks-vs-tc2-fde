@@ -35,20 +35,19 @@ Si bien esta decisión otorga flexibilidad a la operación en sala, introduce **
 
 ---
 
-## 🎯 Catálogo de los 10 Gotchas de Usuario en FDE (Tríada Rol · Tarea · Local)
+## 🎯 Catálogo de los 9 Gotchas de Usuario en FDE (Tríada Rol · Tarea · Local)
 
-Foto del Éxito se fundamenta estrictamente en tres preguntas operativas: **¿Quién mide? (Rol)**, **¿Qué y cómo se mide? (Tarea y Categoría)** y **¿Dónde y cuándo se mide? (Local y Vigencia)**. El catálogo documenta los 10 desajustes críticos a nivel de usuario en tienda:
+Foto del Éxito se fundamenta estrictamente en tres preguntas operativas: **¿Quién mide? (Rol)**, **¿Qué y cómo se mide? (Tarea y Categoría)** y **¿Dónde y cuándo se mide? (Local y Vigencia)**. El catálogo documenta los 9 desajustes críticos a nivel de usuario en tienda:
 
 1. **GOT-01 (Crítica · Tarea ↔ Local/Categoría):** *El Espejismo del SKU Único.* El promotor audita 1 solo SKU que sí estaba en repisa; FDE califica la categoría al 100% (Verde) en Looker a pesar de que los otros 19 SKUs de la sala están en quiebre total.
 2. **GOT-02 (Crítica · Rol ↔ Tarea ↔ Local):** *El Esfuerzo Invisible.* Un reponedor o personal de apoyo ejecuta la tarea en la sala (bolsa compartida), pero FDE solo premia al rol "Promotor". La medición se descarta silenciosamente y la tienda saca 0%.
 3. **GOT-03 (Crítica · Tarea ↔ Categoría):** *La Auditoría Fantasma.* Tareas creadas con SKUs inexistentes o mal tipeados (aceptadas por Nova con HTTP 201) y enviadas sin jerarquía (`product_hierarchy: null`). No cruzan con el catálogo y la auditoría desaparece del informe de FDE.
-4. **GOT-04 (Alta · Local ↔ FDE):** *Metas Contradictorias por Solapamiento de Locales.* Dos configuraciones de FDE activas en el mismo mes incluyen la misma sala comercial sin validación de cruces (Brecha B1), generando doble cómputo de notas.
-5. **GOT-05 (Alta · Rol ↔ Tarea ↔ Local):** *Guerra de Versiones por Medición Única Ignorada.* Dos promotores en la misma tienda responden cosas contradictorias para la misma tarea el mismo día. Nova no bloquea el reenvío y FDE recibe dos fotos opuestas.
-6. **GOT-06 (Alta · Tarea ↔ Local/Ruta):** *El Rompecabezas Semanal de Algoritmo.* Alertas diarias emitidas en días donde el promotor no tiene visita programada. La tienda acumula tareas vencidas y sale en rojo en FDE a pesar de que las visitas reales fueron perfectas.
-7. **GOT-07 (Media · Local ↔ Tiempo):** *La Auditoría Nocturna que Cayó en el Mes Siguiente.* Auditorías realizadas a las 21:30 en Chile el último día del mes caen en la canasta del mes siguiente por desfase con el horario UTC del servidor de Nova.
-8. **GOT-08 (Media · Tarea ↔ Local/Contrato):** *Exhibición Pactada sin Acuerdo Comercial.* Tareas creadas sin datos del contrato comercial ni obligación pactada con la cadena. En FDE es imposible verificar si el supermercado cumplió el espacio pagado.
-9. **GOT-09 (Media · Tarea ↔ SKU ↔ Local):** *Facing por Marca que Oculta la Pérdida del Producto Estrella.* La tarea de facing solo cuenta caras de la Marca en general: la tienda aprueba en FDE aunque el SKU más rentable haya sido desplazado del lineal.
-10. **GOT-10 (Media · Tarea ↔ Rol):** *Ceguera Operativa en Sala.* En Nova la tarea no calcula cumplimiento en la visita; el promotor y el supervisor quedan a ciegas en la sala hasta que el pipeline de BI procesa los datos días después en la central.
+4. **GOT-04 (Alta · Rol ↔ Tarea ↔ Local):** *Guerra de Versiones por Medición Única Ignorada.* Dos promotores en la misma tienda responden cosas contradictorias para la misma tarea el mismo día. Nova no bloquea el reenvío y FDE recibe dos fotos opuestas.
+5. **GOT-05 (Alta · Tarea ↔ Local/Ruta):** *El Rompecabezas Semanal de Algoritmo.* Alertas diarias emitidas en días donde el promotor no tiene visita programada. La tienda acumula tareas vencidas y sale en rojo en FDE a pesar de que las visitas reales fueron perfectas.
+6. **GOT-06 (Media · Local ↔ Tiempo):** *La Auditoría Nocturna que Cayó en el Mes Siguiente.* Auditorías realizadas a las 21:30 en Chile el último día del mes caen en la canasta del mes siguiente por desfase con el horario UTC del servidor de Nova.
+7. **GOT-07 (Media · Tarea ↔ Local/Renta de Espacios):** *La Renta a Ciegas: Pagar una Cabecera VIP y Auditar el Rincón de los Baños.* La marca pagó $5.000.000 por una Isla VIP en la entrada principal. En Nova la tarea dice "Exhibición Pactada" en blanco sin contrato ni ubicación. El promotor ve un mueble chico arrinconado al fondo, le saca foto y pone "Cumple". Walmart cobra el 100% diciendo que la app aprobó, pero la marca pagó una fortuna por un espacio VIP que el supermercado nunca entregó.
+8. **GOT-08 (Media · Tarea ↔ SKU ↔ Local):** *Facing por Marca que Oculta la Pérdida del Producto Estrella.* La tarea de facing solo cuenta caras de la Marca en general: la tienda aprueba en FDE aunque el SKU más rentable haya sido desplazado del lineal.
+9. **GOT-09 (Media · Tarea ↔ Rol):** *Ceguera Operativa en Sala.* En Nova la tarea no calcula cumplimiento en la visita; el promotor y el supervisor quedan a ciegas en la sala hasta que el pipeline de BI procesa los datos días después en la central.
 
 ---
 

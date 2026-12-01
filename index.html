@@ -844,7 +844,7 @@ flowchart LR
           <span>🎯</span> Gotchas de Usuario en Foto del Éxito: Tríada Rol · Tarea · Local
         </div>
         <p style="color:var(--text-muted); margin-bottom:20px;">
-          Catálogo centrado <strong>exclusivamente en la experiencia de usuario y de negocio en FDE</strong>. Analiza los 10 desajustes críticos derivados de la tríada operativa: <strong>¿Quién mide? (Rol)</strong>, <strong>¿Qué y cómo se mide? (Tarea y Categoría)</strong> y <strong>¿Dónde y cuándo se mide? (Local y Vigencia)</strong>, eliminando ruido de infraestructura o backend ajeno.
+          Catálogo centrado <strong>exclusivamente en la experiencia de usuario y de negocio en FDE</strong>. Analiza los 9 desajustes críticos derivados de la tríada operativa: <strong>¿Quién mide? (Rol)</strong>, <strong>¿Qué y cómo se mide? (Tarea y Categoría)</strong> y <strong>¿Dónde y cuándo se mide? (Local y Vigencia)</strong>, eliminando ruido de infraestructura o backend ajeno.
         </p>
 
         <!-- Search & Filter Controls -->
@@ -855,10 +855,10 @@ flowchart LR
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Eje FDE:</span>
-            <button class="btn-action active-pill" id="pill-all" onclick="setGotchaDomain('all', this)">Todos (10)</button>
+            <button class="btn-action active-pill" id="pill-all" onclick="setGotchaDomain('all', this)">Todos (9)</button>
             <button class="btn-action" onclick="setGotchaDomain('rol', this)">👤 Rol & Ejecución (3)</button>
             <button class="btn-action" onclick="setGotchaDomain('tarea', this)">📦 Tarea & Categoría (4)</button>
-            <button class="btn-action" onclick="setGotchaDomain('local', this)">🏪 Local & Ruta (3)</button>
+            <button class="btn-action" onclick="setGotchaDomain('local', this)">🏪 Local & Ruta (2)</button>
           </div>
         </div>
 
@@ -1202,18 +1202,6 @@ flowchart LR
       },
       {
         id: "GOT-04",
-        domain: "local",
-        axis: "Local ↔ FDE (Superposición)",
-        severity: "warning",
-        severity_label: "Alta",
-        title: "Metas Contradictorias: Sala Asignada a Dos FDEs Paralelas",
-        user_story: "El equipo de tienda recibe dos lineamientos y ponderaciones distintas para la misma categoría en el mismo mes.",
-        nova_flaw: "Nova no valida solapamiento de locales entre configuraciones vigentes de FDE (Brecha B1 de tc2 checklocalsFde).",
-        fde_impact: "Doble cómputo de notas en la misma sala comercial y distorsión de incentivos comerciales en Looker.",
-        solution: "Imponer bloqueo de solapamiento de locales en tc4-fde para impedir que una sala pertenezca a dos tramos simultáneos."
-      },
-      {
-        id: "GOT-05",
         domain: "rol",
         axis: "Rol ↔ Tarea ↔ Local",
         severity: "warning",
@@ -1225,7 +1213,7 @@ flowchart LR
         solution: "Bloquear de forma transaccional el reenvío de un segundo bundle de respuestas en tareas de medición única."
       },
       {
-        id: "GOT-06",
+        id: "GOT-05",
         domain: "local",
         axis: "Tarea ↔ Local (Ruta del Promotor)",
         severity: "warning",
@@ -1237,7 +1225,7 @@ flowchart LR
         solution: "Consolidar las alertas predictivas de la categoría en la fecha de visita programada del promotor al supermercado."
       },
       {
-        id: "GOT-07",
+        id: "GOT-06",
         domain: "local",
         axis: "Local ↔ Tiempo (Corte de Mes)",
         severity: "purple",
@@ -1249,19 +1237,19 @@ flowchart LR
         solution: "Utilizar la zona horaria comercial del local (America/Santiago) para determinar el mes y la fecha de corte analítico."
       },
       {
-        id: "GOT-08",
+        id: "GOT-07",
         domain: "tarea",
-        axis: "Tarea ↔ Local (Acuerdo Comercial)",
+        axis: "Tarea ↔ Local (Renta de Espacios)",
         severity: "purple",
         severity_label: "Media",
-        title: "Exhibición Pactada sin Contrato: Imposible Auditar el Espacio Pagado",
-        user_story: "El promotor audita una exhibición pero en el reporte nadie puede comprobar si la cadena cumplió el espacio negociado.",
-        nova_flaw: "Nova permite crear tareas con exhibition_type = 'AGREED' sin agreement_details en estado DRAFT (Caso D2).",
-        fde_impact: "FDE no puede auditar el retorno de inversión ni conciliar cobros con la cadena por falta de datos contractuales.",
-        solution: "Exigir los campos de acuerdo comercial, tipo de mueble y obligación en toda tarea de exhibición pactada."
+        title: "La Renta a Ciegas: Pagar una Cabecera VIP y Auditar el Rincón de los Baños",
+        user_story: "La marca pagó $5.000.000 a la cadena por una Isla VIP en la entrada. En Nova la tarea dice 'Exhibición Pactada' pero sin contrato ni ubicación. El promotor ve un mueble chico arrinconado al fondo, le saca foto y pone 'Cumple'. Walmart cobra el 100% diciendo que la app aprobó, pero la marca pagó una fortuna por un espacio VIP que nunca le entregaron.",
+        nova_flaw: "Nova permite crear tareas con exhibition_type = 'AGREED' sin registrar agreement_details (contrato, mueble exacto, ubicación pactada).",
+        fde_impact: "FDE aprueba ciegamente exhibiciones pagadas en ubicaciones pésimas, impidiendo al KAM multar a la cadena o exigir reembolsos.",
+        solution: "Hacer obligatorios el ID de contrato comercial, tipo de mueble y ubicación pactada en toda tarea de exhibición acordada."
       },
       {
-        id: "GOT-09",
+        id: "GOT-08",
         domain: "tarea",
         axis: "Tarea ↔ SKU ↔ Local",
         severity: "purple",
@@ -1273,7 +1261,7 @@ flowchart LR
         solution: "Habilitar la variante FACING_PRODUCTO para auditar caras de los SKUs prioritarios del plan de FDE."
       },
       {
-        id: "GOT-10",
+        id: "GOT-09",
         domain: "rol",
         axis: "Tarea ↔ Rol (Promotor / Supervisor)",
         severity: "purple",
