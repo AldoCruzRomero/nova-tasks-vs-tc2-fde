@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova vs tc2: Definición de Tareas & Consistencia FDE — Dashboard Analítico</title>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Mermaid.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.8.0/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111726;
+      --surface-card: #182235;
+      --surface-hover: #22304a;
+      --border: #24344d;
+      --border-accent: #38bdf8;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.15);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.12);
+      --code-bg: #0a0f1d;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-card: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --border-accent: #0284c7;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-glow: rgba(2, 132, 199, 0.12);
+      --success: #059669;
+      --success-bg: rgba(5, 150, 105, 0.1);
+      --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.1);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.1);
+      --purple: #9333ea;
+      --purple-bg: rgba(147, 51, 234, 0.1);
+      --code-bg: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 90px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .container { max-width: 1360px; margin: 0 auto; padding: 24px 20px; }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .top-meta { display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: var(--text-muted); flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+    .badge-primary { background: var(--primary-glow); color: var(--primary); border: 1px solid var(--primary); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple); }
+
+    .btn-action {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-action:hover { background: var(--surface-hover); border-color: var(--primary); }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09) 0%, rgba(168, 85, 247, 0.07) 100%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      max-width: 1040px;
+      margin-bottom: 20px;
+    }
+    .tech-stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 4px; height: 100%;
+      background: var(--border-accent);
+    }
+    .kpi-card.success::before { background: var(--success); }
+    .kpi-card.warning::before { background: var(--warning); }
+    .kpi-card.danger::before { background: var(--danger); }
+    .kpi-card.purple::before { background: var(--purple); }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--text); line-height: 1.1; margin-bottom: 4px; }
+    .kpi-label { font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.5px; }
+    .kpi-sub { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 28px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 11px 18px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active {
+      color: var(--primary);
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: -2px; left: 0; right: 0;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    /* Tab Content Panes */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-card);
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-hover); }
+
+    /* Alert / Callout Boxes */
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-glow);
+      padding: 16px 20px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .callout.warning {
+      border-left-color: var(--warning);
+      background: var(--warning-bg);
+    }
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-bg);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Simulator Controls */
+    .sim-panel {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .control-group {
+      margin-bottom: 18px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .control-label span.val {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .switch-input {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      -webkit-appearance: none;
+      background: var(--border);
+      border-radius: 12px;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .switch-input:checked {
+      background: var(--primary);
+    }
+    .switch-input::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .switch-input:checked::before {
+      transform: translateX(20px);
+    }
+
+    /* Code blocks */
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: #38bdf8;
+      margin: 10px 0;
+    }
+    code.inline {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--primary);
+    }
+
+    /* Mermaid Container */
+    .mermaid-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-meta">
+        <span class="badge badge-primary">Arquitectura & Data</span>
+        <span class="badge badge-purple">Nova (tc4) vs tc2</span>
+        <span class="badge badge-warning">Foto del Éxito (FDE)</span>
+        <span>•</span>
+        <span>Autor: Aldo Cruz Romero</span>
+        <span>•</span>
+        <span>Diciembre 2026</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn-action" onclick="toggleTheme()" id="themeBtn">☀️ Modo Claro</button>
+        <button class="btn-action" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="hero">
+      <h1>Definición de Tareas: tc2 vs Nova y Consistencia de Datos en FDE</h1>
+      <p>
+        Análisis técnico del cambio de paradigma en la granularidad de tareas (de <strong>Categoría y Rol fijo</strong> en tc2 a <strong>SKU puntual y Sala compartida</strong> en Nova) y los 5 problemas de consistencia generados en el cálculo analítico de <strong>Foto del Éxito (Perfect Store)</strong> en BigQuery y SQLMesh.
+      </p>
+      <div class="tech-stack-row">
+        <span class="badge badge-success">tc4-execution-configuration-service</span>
+        <span class="badge badge-success">tc4-execution-importer-service</span>
+        <span class="badge badge-success">tc4-fde (Python 3.12 / PostgreSQL)</span>
+        <span class="badge badge-primary">SQLMesh / BigQuery (D8/D19)</span>
+        <span class="badge badge-warning">tc2 Legacy Django / Celery</span>
+      </div>
+    </section>
+
+    <!-- KPI Grid -->
+    <section class="kpi-grid">
+      <div class="kpi-card primary">
+        <div class="kpi-val">1 Producto</div>
+        <div class="kpi-label">Granularidad en Nova</div>
+        <div class="kpi-sub">Permite crear tareas dirigidas a 1 solo SKU puntual sin forzar la marca/categoría completa.</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-val">Categoría / Marca</div>
+        <div class="kpi-label">Granularidad en tc2</div>
+        <div class="kpi-sub">Histórico acoplado a nivel macro (Plan2Marca / Categoría) con auditoría obligatoria del bloque.</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-val">0% en QA</div>
+        <div class="kpi-label">product_hierarchy en Nova</div>
+        <div class="kpi-sub">100% de <code>task_answers</code> llegan sin jerarquía en QA; requiere JOIN tardío en BigQuery.</div>
+      </div>
+      <div class="kpi-card warning">
+        <div class="kpi-val">Sesgo Muestra</div>
+        <div class="kpi-label">Riesgo FDE en BigQuery</div>
+        <div class="kpi-sub">Denominador indeterminado al evaluar KPIs de categoría basados en tareas de 1 SKU.</div>
+      </div>
+    </section>
+
+    <!-- Tabs Navigation -->
+    <nav class="tabs-bar" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('tab-comparativa', this)">📊 Matriz Comparativa (tc2 vs Nova)</button>
+      <button class="tab-btn" onclick="switchTab('tab-arquitectura', this)">🏗️ Arquitectura & Desacople FDE</button>
+      <button class="tab-btn" onclick="switchTab('tab-problemas', this)">⚠️ Los 5 Problemas de Consistencia</button>
+      <button class="tab-btn" onclick="switchTab('tab-gotchas', this)">🔍 Catálogo de Gotchas (24 Hallazgos)</button>
+      <button class="tab-btn" onclick="switchTab('tab-simulador', this)">🎛️ Simulador de Distorsión FDE</button>
+      <button class="tab-btn" onclick="switchTab('tab-soluciones', this)">🚀 Soluciones & Roadmap</button>
+    </nav>
+
+    <!-- ==================== TAB 1: COMPARATIVA ==================== -->
+    <div id="tab-comparativa" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️</span> Comparativa Exhaustiva: Creación y Ejecución de Tareas
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:18px;">
+          En tc2 el modelo operacional estaba diseñado alrededor de <strong>bloques de surtido por categoría</strong> y asignaciones directas a un <strong>rol específico</strong>. Nova desacopla esta relación para permitir flexibilidad operativa y tareas atómicas por producto, generando una divergencia fundamental de conceptos.
+        </p>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 18%;">Capacidad / Dimensión</th>
+                <th style="width: 38%;">tc2 (Legacy Django)</th>
+                <th style="width: 38%;">Nova (Teamcore One / tc4)</th>
+                <th style="width: 6%;">Evidencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Granularidad de Producto</strong></td>
+                <td>
+                  <strong>Nivel Marca y Categoría:</strong><br>
+                  La creación de planes enlazaba una marca completa y su categoría correspondiente. No existía la noción de tarea de exhibición para un SKU aislado sin auditar el resto del plan.
+                </td>
+                <td>
+                  <strong>Nivel SKU Puntual:</strong><br>
+                  <code>Association</code> modela <code>products: List[Product]</code> independiente de las marcas y categorías. Permite seleccionar <strong>un único producto</strong> en UI o por fila en el Excel masivo.
+                </td>
+                <td><span class="badge badge-success">E1</span></td>
+              </tr>
+              <tr>
+                <td><strong>Asignación por Rol</strong></td>
+                <td>
+                  <strong>Rígida y Acoplada (Rol2Tarea):</strong><br>
+                  Solo los roles explícitamente configurados (<code>tareas_diarias.py:596</code>) recibían la tarea. La identidad del ejecutor coincidía con el rol esperado.
+                </td>
+                <td>
+                  <strong>Bolsa Compartida de Sala:</strong><br>
+                  Se configuran <code>responsible_roles</code>, pero en tienda el adaptador de móvil comparte la tarea con cualquier usuario del local (<code>interpreter/index.ts:668</code>).
+                </td>
+                <td><span class="badge badge-primary">E5 / R1</span></td>
+              </tr>
+              <tr>
+                <td><strong>Tareas de Algoritmo</strong></td>
+                <td>
+                  <strong>1 Tarea por Local + Categoría:</strong><br>
+                  Agrupa todas las alertas de productos con quiebre o sobrestock de la categoría en una sola tarea diaria para el promotor (<code>planes_masivos.py:65</code>).
+                </td>
+                <td>
+                  <strong>1 Evento por Local + Producto:</strong><br>
+                  Se generan eventos atómicos fila a fila por cada SKU individual (<code>algorithm_service.go:605</code>). El usuario recibe micro-tareas desvinculadas.
+                </td>
+                <td><span class="badge badge-warning">R8</span></td>
+              </tr>
+              <tr>
+                <td><strong>Cálculo de Cumplimiento</strong></td>
+                <td>
+                  <strong>Pre-calculado en Origen:</strong><br>
+                  El backend calculaba el <code>% de productos bien exhibidos</code> al cerrar la tarea en el local (<code>MA_Ejecuciones/utils.py:85-155</code>).
+                </td>
+                <td>
+                  <strong>Delegado a SQLMesh (BigQuery):</strong><br>
+                  No existe campo de cumplimiento en la tarea ni en <code>task-service</code>. Solo se almacenan respuestas crudas de formulario (<code>task_answers</code>).
+                </td>
+                <td><span class="badge badge-danger">E8</span></td>
+              </tr>
+              <tr>
+                <td><strong>Validación de Catálogo</strong></td>
+                <td>
+                  <strong>Validación Estricta:</strong><br>
+                  Los productos y combinaciones se validaban antes de crear el plan. Un SKU inexistente bloqueaba la creación.
+                </td>
+                <td>
+                  <strong>Permisivo (HTTP 201 en D3):</strong><br>
+                  <code>configuration-service</code> aceptó en QA la creación de tareas con productos inexistentes en el catálogo (Caso D3: HTTP 201).
+                </td>
+                <td><span class="badge badge-danger">D3</span></td>
+              </tr>
+              <tr>
+                <td><strong>Carga Masiva (Excel)</strong></td>
+                <td>
+                  <strong>Columnas Marca y Categoría:</strong><br>
+                  La plantilla estándar exigía definir la marca y categoría del plan (<code>bulk_task_upload.py:50</code>).
+                </td>
+                <td>
+                  <strong>Columna Producto (SKU):</strong><br>
+                  La plantilla de importador (<code>tc4-execution-importer-service</code>) tiene columna directa de <code>Producto</code> junto a tienda y fechas.
+                </td>
+                <td><span class="badge badge-success">E9 / P7</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: ARQUITECTURA ==================== -->
+    <div id="tab-arquitectura" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🏛️</span> El Desacople Arquitectónico: FDE vs Tareas de Nova
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:18px;">
+          <strong>Foto del Éxito (FDE / Perfect Store)</strong> es un modelo analítico de auditoría estratégica por categorías y roles. En cambio, <strong>Nova Tasks</strong> es un motor de ejecución operativa atómica. A continuación se comparan ambos flujos de datos.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="font-size:16px; margin-bottom:8px; color:var(--purple);">1. Flujo Acoplado en tc2 (Consistente por Diseño)</h3>
+            <div class="callout success">
+              <strong>Coherencia de Dominio:</strong> El plan de tarea se creaba para la misma Categoría y para el mismo Rol que FDE auditaba. La agregación analítica en BigQuery era directa y sin supuestos.
+            </div>
+            <div class="mermaid-box">
+              <pre class="mermaid">
+flowchart TD
+    FDE[FDE Config: Categoría + Rol] -->|Mismo Criterio| Plan[Plan tc2: Marca & Categoría]
+    Plan -->|Rol2Tarea estricto| Promotor[Promotor asignado]
+    Promotor -->|Audita todo el surtido| Resp[Medición completa del bloque]
+    Resp -->|Calcula % Cumplimiento| BQ[BigQuery: KPI Perfect Store 100% Coherente]
+              </pre>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:16px; margin-bottom:8px; color:var(--primary);">2. Flujo Desacoplado en Nova (Riesgo de Inconsistencia)</h3>
+            <div class="callout danger">
+              <strong>Fugas de Integridad:</strong> La tarea se crea para 1 SKU; la responde cualquier usuario en sala (bolsa compartida); llega sin <code>product_hierarchy</code>; y SQLMesh debe adivinar la categoría.
+            </div>
+            <div class="mermaid-box">
+              <pre class="mermaid">
+flowchart TD
+    FDE[FDE Config: Categoría + Rol] -.->|Desacoplado| Task[Task Config: 1 SKU puntual]
+    Task -->|Bolsa Compartida| Sala[Cualquier usuario en sala]
+    Sala -->|Responde 1 solo SKU| Ans[task_answers: product_hierarchy = null]
+    Ans -->|JOIN tardío por catálogo| Mesh[SQLMesh en tc4-data-pipeline]
+    Mesh -->|Sesgo de Denominador| Dist[KPI FDE Distorsionado / Falsa Nota]
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: LOS 5 PROBLEMAS ==================== -->
+    <div id="tab-problemas" class="tab-pane">
+      
+      <!-- Problema 1 -->
+      <div class="card">
+        <div class="card-title" style="color:var(--danger);">
+          <span>1️⃣</span> Sesgo de Muestra en el KPI de Categoría (Denominador Indeterminado)
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="callout danger">
+              <div class="callout-title">El Problema de Negocio</div>
+              En FDE, el KPI de <strong>Disponibilidad</strong> o <strong>Exhibición</strong> evalúa la categoría (ej. <em>"Cuidado Facial"</em>, peso 25% de la sala, con 20 SKUs activos). Si en Nova un supervisor crea una tarea para <strong>1 solo producto</strong> (ej. <em>Agua Micelar 100ml</em>) y este cumple:
+              <ul style="margin: 8px 0 0 20px;">
+                <li>¿La categoría cumplió al <strong>100%</strong> (porque el único SKU medido cumplió)?</li>
+                <li>¿O cumplió solo al <strong>5%</strong> (1 de 20 SKUs del catálogo)?</li>
+              </ul>
+            </div>
+            <p style="font-size:13.5px; color:var(--text-muted);">
+              <strong>Impacto Analítico:</strong> En los tableros de BI (Looker / PowerBI), las salas donde se crean tareas para 1 solo SKU "estrella" obtienen puntajes perfectos de 100 en el Semáforo, mientras que salas donde se auditaron los 20 SKUs son castigadas por tener 1 quiebre (95%).
+            </p>
+          </div>
+          <div>
+            <pre><code>-- Consulta típica en SQLMesh (tc4-data-pipeline D8/D19)
+-- Si no hay denominador por catálogo activo, calcula sesgo:
+SELECT 
+    local_id,
+    fde_id,
+    category_id,
+    -- SESGO CRÍTICO:
+    COUNT(CASE WHEN is_compliant THEN 1 END) / COUNT(*) AS naive_score,
+    -- CÁLCULO REAL REQUERIDO:
+    COUNT(CASE WHEN is_compliant THEN 1 END) / c.total_active_assortment AS real_score
+FROM task_answers a
+LEFT JOIN catalog_category_assortment c USING(local_id, category_id)
+GROUP BY 1, 2, 3;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Problema 2 -->
+      <div class="card">
+        <div class="card-title" style="color:var(--warning);">
+          <span>2️⃣</span> Desalineación y Descarte por Roles (<code>fde_tramo_roles</code> vs Bolsa de Sala)
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="callout warning">
+              <div class="callout-title">El Choque de Modelos</div>
+              Cada tramo de FDE se configura con una lista de roles auditables (tabla <code>fde_tramo_roles</code>, ej. <em>Promotor</em>). Si la medición no fue hecha por un rol autorizado, la regla de FDE establece que <strong>no debe puntuar</strong> para la bonificación de ese equipo.
+            </div>
+            <p style="font-size:13.5px; color:var(--text-muted);">
+              <strong>La Brecha en Nova:</strong> El motor de Nova favorece la colaboración en sala: las tareas de <code>EXHIBITION</code> se entregan a la bolsa de la sala y las puede responder un <em>Supervisor</em>, un <em>Mercaderista externo</em> o un <em>Reponedor</em>.
+            </p>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-top:8px;">
+              <strong>Resultado:</strong> En BigQuery, el filtro <code>WHERE user_role_id IN (fde_tramo_roles)</code> descarta legítimas tareas ejecutadas en sala, marcando la sala con <strong>0% en la categoría</strong> a pesar de que la exhibición física fue realizada.
+            </p>
+          </div>
+          <div>
+            <div class="mermaid-box">
+              <pre class="mermaid">
+flowchart LR
+    A[Tarea respondida en Nova] --> B{¿Rol del usuario en fde_tramo_roles?}
+    B -->|Sí: Rol Promotor| C[Puntúa en FDE]
+    B -->|No: Rol Reponedor / Apoyo| D[DESCARTADA: 0% en FDE]
+    style D fill:#ef4444,color:#fff
+    style C fill:#10b981,color:#fff
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Problema 3 -->
+      <div class="card">
+        <div class="card-title" style="color:var(--purple);">
+          <span>3️⃣</span> Pérdida de Jerarquía en Tiempo de Ejecución (<code>product_hierarchy: null</code> y SKUs Huérfanos)
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="callout purple">
+              <div class="callout-title">Evidencia Empírica de QA</div>
+              En las pruebas reales en ambiente QA de Nova (<code>tareas-tc2-vs-nova.md</code>, Observación O7), el <strong>100% de los bundles de respuestas</strong> (<code>task_answers</code>) registran el campo <code>product_hierarchy: null</code>.
+            </div>
+            <p style="font-size:13.5px; color:var(--text-muted);">
+              <strong>Causa:</strong> La app móvil responde la tarea con el <code>product_code</code> aislado. Para mapear ese producto a la Categoría de FDE, el pipeline depende de un <code>JOIN</code> en SQLMesh contra la vista dimensional <code>tc4_view_products</code>.
+            </p>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-top:8px;">
+              <strong>El Gotcha D3:</strong> En Nova, el servicio de configuración acepta tareas con productos que <em>no existen en el catálogo</em> (retornando HTTP 201 en vez de rechazar). Esos SKUs jamás cruzan con la vista de productos, generando respuestas huérfanas invisibles para FDE.
+            </p>
+          </div>
+          <div>
+            <pre><code>// Bundle de respuesta real en Nova (task_answers)
+{
+  "task_id": "673f32a1...",
+  "product_code": "VCL01528",
+  "product_hierarchy": null,  // <--- 100% null en QA
+  "answers": [
+    { "question_id": "q1", "value": "SI" }
+  ]
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Problema 4 -->
+      <div class="card">
+        <div class="card-title" style="color:var(--primary);">
+          <span>4️⃣</span> Desaparición del Cumplimiento de Categoría en Origen (Brecha E8)
+        </div>
+        <p style="color:var(--text-muted); font-size:13.5px;">
+          En tc2, la tarea cerraba su ciclo calculando si el plan cumplió o no según reglas de negocio embebidas en el backend de tareas (<code>MA_Ejecuciones/utils.py</code>). En Nova, la tarea es agnóstica a la regla de negocio: solo guarda respuestas a preguntas de formulario dinámico (<code>answers: [{question_id, value}]</code>).<br>
+          Esto obliga al equipo de Datos a duplicar y mantener la lógica de validación de cada plantilla dentro de modelos de SQLMesh en <code>tc4-data-pipeline</code>, creando divergencias si una plantilla cambia pesos o condiciones en <code>form_template</code>.
+        </p>
+      </div>
+
+      <!-- Problema 5 -->
+      <div class="card">
+        <div class="card-title" style="color:var(--text);">
+          <span>5️⃣</span> Fragmentación Temporal en Tareas de Algoritmo (Regla R8)
+        </div>
+        <p style="color:var(--text-muted); font-size:13.5px;">
+          tc2 consolidaba las alertas de algoritmos (quiebres, presencia, sobrestock) en una sola tarea al inicio de la jornada por categoría. Nova emite eventos atómicos por cada local+producto. Si un promotor responde 2 productos el martes y 3 el viernes, la foto semanal de la categoría queda fragmentada temporalmente, rompiendo la noción de <em>"Foto del Éxito"</em> que exige una instantánea sincronizada de la góndola en la visita.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- ==================== TAB: CATÁLOGO DE GOTCHAS ==================== -->
+    <div id="tab-gotchas" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🔍</span> Catálogo Exhaustivo de Gotchas Técnicos (24 Hallazgos Medidos)
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:20px;">
+          Inventario de gotchas, desajustes de contratos y fallas de consistencia documentadas entre la definición de tareas en Nova (tc4), el legado de tc2 y el motor analítico de Foto del Éxito (FDE) en BigQuery y SQLMesh.
+        </p>
+
+        <!-- Search & Filter Controls -->
+        <div class="sim-panel" style="margin-bottom:20px;">
+          <div style="display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+            <input type="text" id="gotchaSearch" class="btn-action" style="flex:1; min-width:260px; padding:10px 14px; font-size:13.5px; background:var(--surface);" placeholder="🔍 Buscar por código (GOT-01), título, síntoma, regla, archivo..." oninput="filterGotchas()">
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Dominio:</span>
+            <button class="btn-action active-pill" id="pill-all" onclick="setGotchaDomain('all', this)">Todos (24)</button>
+            <button class="btn-action" onclick="setGotchaDomain('fde', this)">FDE & Analítica (8)</button>
+            <button class="btn-action" onclick="setGotchaDomain('tareas', this)">Tareas & Ciclo (5)</button>
+            <button class="btn-action" onclick="setGotchaDomain('roles', this)">Roles & Asignación (3)</button>
+            <button class="btn-action" onclick="setGotchaDomain('seguridad', this)">Multi-tenant (4)</button>
+            <button class="btn-action" onclick="setGotchaDomain('catalogo', this)">Catálogo & Datos (4)</button>
+          </div>
+        </div>
+
+        <!-- Gotchas Grid Container -->
+        <div id="gotchasContainer" class="grid-2">
+          <!-- Rendered by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: SIMULADOR ==================== -->
+    <div id="tab-simulador" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🎛️</span> Simulador Interactivo de Distorsión en FDE
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:20px;">
+          Ajusta los parámetros operativos de una categoría en tienda para observar cómo la granularidad de 1 SKU en Nova genera una distorsión crítica (falsa nota) frente a la realidad física de la sala.
+        </p>
+
+        <div class="grid-2">
+          <!-- Controls -->
+          <div class="sim-panel">
+            <h3 style="font-size:15px; margin-bottom:16px;">Parámetros de la Categoría y Tarea</h3>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>SKUs Totales en Catálogo Activo de la Sala:</span>
+                <span class="val" id="lblTotalSkus">20</span>
+              </div>
+              <input type="range" id="inputTotalSkus" min="5" max="50" value="20" oninput="updateSim()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>SKUs incluidos en la Tarea de Nova:</span>
+                <span class="val" id="lblTaskSkus">2</span>
+              </div>
+              <input type="range" id="inputTaskSkus" min="1" max="20" value="2" oninput="updateSim()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>SKUs que cumplieron en la góndola:</span>
+                <span class="val" id="lblCompliantSkus">2</span>
+              </div>
+              <input type="range" id="inputCompliantSkus" min="0" max="2" value="2" oninput="updateSim()">
+            </div>
+
+            <div class="control-group" style="margin-top:22px;">
+              <label class="switch-label">
+                <input type="checkbox" id="checkRolValido" class="switch-input" checked onchange="updateSim()">
+                <span>¿El usuario que respondió pertenece a <code>fde_tramo_roles</code>?</span>
+              </label>
+            </div>
+
+            <div class="control-group" style="margin-top:14px;">
+              <label class="switch-label">
+                <input type="checkbox" id="checkCatalogoExiste" class="switch-input" checked onchange="updateSim()">
+                <span>¿El SKU cruza exitosamente con el catálogo? (No es huérfano)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Output -->
+          <div>
+            <div class="kpi-grid" style="grid-template-columns: 1fr 1fr; margin-bottom:18px;">
+              <div class="kpi-card purple">
+                <div class="kpi-val" id="valTc2Score">10.0%</div>
+                <div class="kpi-label">Cumplimiento Real (Base Surtido)</div>
+                <div class="kpi-sub">Auditoría sobre el surtido completo de la categoría.</div>
+              </div>
+              <div class="kpi-card danger">
+                <div class="kpi-val" id="valNovaScore">100.0%</div>
+                <div class="kpi-label">Puntaje FDE en Nova (Naive)</div>
+                <div class="kpi-sub">Cálculo sin normalizar el denominador.</div>
+              </div>
+            </div>
+
+            <div id="simAlertBox" class="callout danger">
+              <div class="callout-title" id="simAlertTitle">⚠️ Distorsión Extrema Detectada: +90.0%</div>
+              <div id="simAlertDesc">
+                FDE reporta una categoría perfecta (100%) cuando en realidad el 90% del surtido de la sala quedó sin auditar o con quiebre.
+              </div>
+            </div>
+
+            <div style="height: 230px; position: relative;">
+              <canvas id="simChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: SOLUCIONES ==================== -->
+    <div id="tab-soluciones" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🚀</span> Plan de Acción & Recomendaciones Arquitectónicas
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:20px;">
+          Para resolver la brecha sin perder la flexibilidad de Nova para tareas de producto único, se recomiendan 4 mitigaciones a nivel de plataforma:
+        </p>
+
+        <div class="grid-2">
+          <div class="card" style="background:var(--surface-card);">
+            <h3 style="font-size:16px; margin-bottom:10px; color:var(--primary);">1. Guardrails en Creación con Tag FDE (Web & Excel)</h3>
+            <p style="font-size:13.5px; color:var(--text-muted);">
+              Si una tarea se marca con flag o tipo <strong>FDE / Perfect Store</strong>, la UI y el validador de Excel deben exigir una regla de cobertura mínima: seleccionar la <strong>categoría completa</strong> o un umbral representativo (ej. Top 80% de venta Pareto) en lugar de permitir un SKU aislado.
+            </p>
+          </div>
+
+          <div class="card" style="background:var(--surface-card);">
+            <h3 style="font-size:16px; margin-bottom:10px; color:var(--success);">2. Inyección de Jerarquía en Event Collector</h3>
+            <p style="font-size:13.5px; color:var(--text-muted);">
+              Enriquecer el bundle en <code>task-answers-ingestion-pipeline</code> antes de persistir en BigQuery: inyectar automáticamente <code>category_id</code>, <code>category_name</code> y <code>brand_name</code> resolviendo contra el caché de catálogo en vez de dejar <code>product_hierarchy: null</code>.
+            </p>
+          </div>
+
+          <div class="card" style="background:var(--surface-card);">
+            <h3 style="font-size:16px; margin-bottom:10px; color:var(--warning);">3. Contrato Explícito de Rol Ejecutor en la Tarea</h3>
+            <p style="font-size:13.5px; color:var(--text-muted);">
+              Permitir que las tareas vinculadas a FDE bloqueen el modo de "bolsa compartida" en el móvil, restringiendo la captura estrictamente a los roles presentes en <code>fde_tramo_roles</code> para evitar descartes ciegos en BigQuery.
+            </p>
+          </div>
+
+          <div class="card" style="background:var(--surface-card);">
+            <h3 style="font-size:16px; margin-bottom:10px; color:var(--purple);">4. Modelo Normalizado por Catálogo en SQLMesh</h3>
+            <p style="font-size:13.5px; color:var(--text-muted);">
+              En <code>tc4-data-pipeline</code>, los modelos de <code>kpi_*_perfect_store</code> deben calcular el score cruzando contra el surtido activo de la sala (<code>in_assortment</code>), ponderando los SKUs no medidos como incumplimientos o penalización controlada.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>Nova (TC4) vs tc2: Dossier Analítico de Consistencia FDE • Teamcore Engineering • Diciembre 2026</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // Theme Switcher
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      const newTheme = isDark ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      document.getElementById('themeBtn').textContent = isDark ? '🌙 Modo Oscuro' : '☀️ Modo Claro';
+      if (simChartInstance) {
+        simChartInstance.options.scales.x.grid.color = isDark ? '#e2e8f0' : '#24344d';
+        simChartInstance.options.scales.y.grid.color = isDark ? '#e2e8f0' : '#24344d';
+        simChartInstance.update();
+      }
+    }
+
+    // Tabs Switcher
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+
+      if (tabId === 'tab-simulador') {
+        setTimeout(initOrUpdateChart, 50);
+      }
+    }
+
+    // Mermaid Initialization
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#182235',
+        primaryColor: '#38bdf8',
+        lineColor: '#94a3b8'
+      }
+    });
+
+    // ================= SIMULATOR LOGIC =================
+    let simChartInstance = null;
+
+    function updateSim() {
+      const totalSkus = parseInt(document.getElementById('inputTotalSkus').value);
+      const inputTask = document.getElementById('inputTaskSkus');
+      inputTask.max = totalSkus;
+      if (parseInt(inputTask.value) > totalSkus) inputTask.value = totalSkus;
+      const taskSkus = parseInt(inputTask.value);
+
+      const inputComp = document.getElementById('inputCompliantSkus');
+      inputComp.max = taskSkus;
+      if (parseInt(inputComp.value) > taskSkus) inputComp.value = taskSkus;
+      const compliantSkus = parseInt(inputComp.value);
+
+      const rolValido = document.getElementById('checkRolValido').checked;
+      const catalogoExiste = document.getElementById('checkCatalogoExiste').checked;
+
+      // Update Labels
+      document.getElementById('lblTotalSkus').textContent = totalSkus;
+      document.getElementById('lblTaskSkus').textContent = taskSkus;
+      document.getElementById('lblCompliantSkus').textContent = compliantSkus;
+
+      // Calculations
+      let tc2Score = (compliantSkus / totalSkus) * 100;
+      let novaScore = 0;
+
+      if (!catalogoExiste) {
+        novaScore = 0; // Huérfano
+      } else if (!rolValido) {
+        novaScore = 0; // Descartado por filtro de rol en SQLMesh
+      } else {
+        novaScore = (taskSkus > 0) ? (compliantSkus / taskSkus) * 100 : 0;
+      }
+
+      document.getElementById('valTc2Score').textContent = tc2Score.toFixed(1) + '%';
+      document.getElementById('valNovaScore').textContent = novaScore.toFixed(1) + '%';
+
+      // Alert update
+      const alertBox = document.getElementById('simAlertBox');
+      const alertTitle = document.getElementById('simAlertTitle');
+      const alertDesc = document.getElementById('simAlertDesc');
+
+      const diff = novaScore - tc2Score;
+
+      if (!catalogoExiste) {
+        alertBox.className = 'callout danger';
+        alertTitle.textContent = '❌ Respuesta Huérfana (0% en FDE)';
+        alertDesc.textContent = 'El SKU no cruzó con tc4_view_products (Caso D3). El dato se descartó en el JOIN de SQLMesh y la categoría quedó en 0% a pesar de que se auditó físicamente.';
+      } else if (!rolValido) {
+        alertBox.className = 'callout warning';
+        alertTitle.textContent = '⚠️ Descarte por Rol (0% en FDE)';
+        alertDesc.textContent = 'La tarea fue respondida por un usuario cuyo rol no está en fde_tramo_roles. SQLMesh descartó la medición para esta sala.';
+      } else if (diff > 25) {
+        alertBox.className = 'callout danger';
+        alertTitle.textContent = `🚨 Falsa Compliancia / Sobreestimación: +${diff.toFixed(1)}%`;
+        alertDesc.textContent = `FDE reporta ${novaScore.toFixed(1)}% porque solo evalúa los ${taskSkus} SKUs de la tarea, ignorando que el resto de los ${totalSkus} SKUs del surtido no fueron auditados o están quebrados.`;
+      } else {
+        alertBox.className = 'callout success';
+        alertTitle.textContent = `✅ Coherencia Aceptable (Diferencia: ${Math.abs(diff).toFixed(1)}%)`;
+        alertDesc.textContent = `La muestra auditada (${taskSkus} de ${totalSkus}) representa fielmente el surtido real de la categoría.`;
+      }
+
+      initOrUpdateChart(tc2Score, novaScore);
+    }
+
+    function initOrUpdateChart(tc2Val = 10, novaVal = 100) {
+      const ctx = document.getElementById('simChart');
+      if (!ctx) return;
+
+      if (simChartInstance) {
+        simChartInstance.data.datasets[0].data = [tc2Val, novaVal];
+        simChartInstance.update();
+        return;
+      }
+
+      simChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Real / Surtido Base (tc2)', 'Calculado Naive (Nova)'],
+          datasets: [{
+            label: 'Puntaje de Categoría en FDE (%)',
+            data: [tc2Val, novaVal],
+            backgroundColor: [
+              'rgba(168, 85, 247, 0.75)',
+              'rgba(239, 68, 68, 0.75)'
+            ],
+            borderColor: [
+              '#a855f7',
+              '#ef4444'
+            ],
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: 'rgba(255, 255, 255, 0.08)' }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // Run on start
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSim();
+      renderGotchas();
+    });
+
+    // ================= GOTCHAS CATALOG DATA & LOGIC =================
+    const GOTCHAS_DATA = [
+      {
+        id: "GOT-01",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "danger",
+        severity_label: "Crítica",
+        title: "Falsa Compliancia por Denominador Ciego en SQLMesh",
+        symptom: "Salas con 95% de quiebre en surtido obtienen nota 100% en el Semáforo de FDE.",
+        cause: "SQLMesh calcula COUNT(cumple) / COUNT(respuestas). Al crearse la tarea para 1 solo SKU, el denominador es 1 en vez del surtido activo de la categoría.",
+        risk: "Decisiones de bonificación y auditoría de Perfect Store basadas en métricas infladas artificialmente.",
+        fix: "SQLMesh debe normalizar el cálculo contra c.total_active_assortment de la sala en vez del count de respuestas."
+      },
+      {
+        id: "GOT-02",
+        domain: "roles",
+        domain_label: "Roles & Asignación",
+        severity: "danger",
+        severity_label: "Crítica",
+        title: "Descarte Silencioso de Respuestas en BigQuery por fde_tramo_roles",
+        symptom: "Salas auditadas físicamente reportan 0% en el KPI de FDE.",
+        cause: "En Nova las tareas son de bolsa compartida de sala (interpreter/index.ts:668). Si responde un rol no listado en fde_tramo_roles (ej. Reponedor o Supervisor), SQLMesh filtra la fila silenciosamente.",
+        risk: "Pérdida de medición operativa legítima y desmotivación del personal en terreno.",
+        fix: "Vincular las tareas FDE a una restricción estricta de captura en la app móvil o flexibilizar el matching de rol en SQLMesh."
+      },
+      {
+        id: "GOT-03",
+        domain: "catalogo",
+        domain_label: "Catálogo & Datos",
+        severity: "danger",
+        severity_label: "Crítica",
+        title: "product_hierarchy: null en el 100% de Bundles de QA",
+        symptom: "Respuestas de tareas no se pueden vincular a las categorías auditadas por FDE.",
+        cause: "La app móvil envía product_hierarchy: null (Observación O7). SQLMesh depende de un JOIN tardío con tc4_view_products; si el SKU no cruza, la respuesta queda huérfana.",
+        risk: "Respuestas capturadas en sala no computan en ninguna categoría de FDE.",
+        fix: "Inyectar la jerarquía (category_id, brand_id) en el pipeline de ingesta (task-answers-ingestion-pipeline) antes de persistir."
+      },
+      {
+        id: "GOT-04",
+        domain: "catalogo",
+        domain_label: "Catálogo & Datos",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "Aceptación Permisiva de SKUs Inexistentes en Creación (Caso D3)",
+        symptom: "Tareas creadas y respondidas que jamás aparecen en reportes ni en BigQuery.",
+        cause: "configuration-service responde HTTP 201 Created ante SKUs inválidos o dados de baja (Caso D3). El promotor audita un código fantasma que no cruza con el catálogo.",
+        risk: "Tiempo de promotor desperdiciado y brecha invisible en BI.",
+        fix: "Validación síncrona obligatoria contra catalogs-api / PostgreSQL antes de persistir la configuración de tarea."
+      },
+      {
+        id: "GOT-05",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "CADUCADO sin Mes/Año de Fin Bloquea Meses Futuros (Gotcha 1)",
+        symptom: "Error 422 'Suma de pesos supera el 100%' en meses donde no hay FDEs activas visibles.",
+        cause: "FdeConfig.is_active_in_month evalúa True para configs caducadas si no tienen month_end/year_end. Se suman perpetuamente en validate_month_weight_limit.",
+        risk: "Bloqueo operativo total de nuevas configuraciones de FDE para el tenant.",
+        fix: "Migración de datos para fijar month_end en FdeConfig caducadas y corregir la condición en pesos.py."
+      },
+      {
+        id: "GOT-06",
+        domain: "tareas",
+        domain_label: "Tareas & Ciclo",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "Tareas Perpetuas en Estado ASSIGNED tras Ser Respondidas (GAP-LFC-01)",
+        symptom: "Las tareas ejecutadas figuran como pendientes en reportes operativos.",
+        cause: "task-service agrega el answer_id al array de respuestas pero no transiciona el status a COMPLETED (Caso C1).",
+        risk: "Inconsistencia de estado en tableros de gestión operativa y reintentos innecesarios.",
+        fix: "Transicionar de forma transaccional el estado de la tarea a COMPLETED al recibir el primer bundle válido."
+      },
+      {
+        id: "GOT-07",
+        domain: "seguridad",
+        domain_label: "Multi-tenant",
+        severity: "danger",
+        severity_label: "Crítica",
+        title: "Fuga de Respuestas Entre Tenants en GET /answers/ (GAP-SEC-01)",
+        symptom: "Un cliente puede ver respuestas de tiendas de la competencia en QA/Dev.",
+        cause: "router.py:450 solo aplica el filtro de aislamiento si viene el query param opcional company (Observación O1). Con qadiageo.cl devolvió 574 respuestas de qacarozzi.cl.",
+        risk: "Fuga masiva de datos confidenciales entre clientes competidores.",
+        fix: "Forzar filtro de tenant/organization obligatorio derivado directamente del contexto de seguridad de Istio/JWT."
+      },
+      {
+        id: "GOT-08",
+        domain: "seguridad",
+        domain_label: "Multi-tenant",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "Listado de Tareas de Otra Organización vía Header (GAP-SEC-02)",
+        symptom: "Usuario de una organización lista tareas de otra empresa en GET /tasks/.",
+        cause: "Falta de validación estricta entre el claim organization_id del JWT y el header x-teamcore-tenant (Observación O2).",
+        risk: "Exposición de estrategias comerciales y campañas activas de terceros.",
+        fix: "Rechazar con HTTP 403 Forbidden cualquier discrepancia entre el token JWT y el header x-teamcore-tenant."
+      },
+      {
+        id: "GOT-09",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "Descarte Silencioso en Collector por Falta de Mapping (GAP-DAT-01)",
+        symptom: "Bundles de respuestas confirmados en NATS nunca llegan a BigQuery.",
+        cause: "En dev, tc4-tasks-event-collector descartó eventos con 'Skipping event: no canonical mapping found in resolver' (Observación O4).",
+        risk: "Pérdida irrecuperable de datos históricos para el pipeline de BI.",
+        fix: "Actualizar y versionar el resolver canónico del collector para mapear todos los tipos de tarea vigentes."
+      },
+      {
+        id: "GOT-10",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Desfase de Zona Horaria UTC vs Chile en Medianoche del Día 1",
+        symptom: "Mediciones del último día del mes anterior caen en el mes nuevo o viceversa.",
+        cause: "Origen corre USE_TZ=False con America/Santiago. Nova corre en UTC (Gotcha 9 de FDE). Crons de activación generan desfase de 3 a 4 horas.",
+        risk: "Atribución errónea de puntajes mensuales en cortes de facturación o incentivos.",
+        fix: "Utilizar timezone de negocio explícita (America/Santiago) en el cálculo de particiones mensuales en Postgres y BigQuery."
+      },
+      {
+        id: "GOT-11",
+        domain: "tareas",
+        domain_label: "Tareas & Ciclo",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Medición Única Ignorada (Caso C2 / GAP-LFC-02)",
+        symptom: "Respuestas duplicadas o contradictorias en el mismo local y día.",
+        cause: "Tareas con is_unique_measurement = true aceptaron un segundo bundle de respuestas sobre la misma tarea (answer_ids 6 -> 8).",
+        risk: "Contaminación de datos con mediciones dobles que distorsionan el histórico.",
+        fix: "Validar e imponer bloqueo a nivel de repositorio antes de anexar answer_id si is_unique_measurement es true."
+      },
+      {
+        id: "GOT-12",
+        domain: "seguridad",
+        domain_label: "Multi-tenant",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Mismatch de Tenant ID: Guión Bajo vs Punto (GAP-PLT-01)",
+        symptom: "Tarea creada pero no se genera store_role en tc4-actions y cae a DLQ.",
+        cause: "config-service aceptó devloreal_cl (HTTP 201), pero tc4-actions buscó devloreal.cl y falló (Observación O3).",
+        risk: "Tareas huérfanas en la plataforma que nunca se sincronizan al móvil.",
+        fix: "Normalizar de forma estricta los tenant slugs en el gateway para usar únicamente la convención de punto canónica."
+      },
+      {
+        id: "GOT-13",
+        domain: "catalogo",
+        domain_label: "Catálogo & Datos",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Configuraciones Activas con Tipos de Mueble Inexistentes",
+        symptom: "La app móvil no muestra el mueble o crashea al renderizar la tarea.",
+        cause: "En QA, 7 configuraciones apuntan a tipos de muebles eliminados o inexistentes en la base de datos (Observación O6).",
+        risk: "Promotores bloqueados sin poder completar auditorías en sala.",
+        fix: "Foreign keys o validación referencial antes de permitir la publicación de configuraciones en DRAFT."
+      },
+      {
+        id: "GOT-14",
+        domain: "tareas",
+        domain_label: "Tareas & Ciclo",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Exhibición Pactada sin Agreement Details Aceptada (Caso D2)",
+        symptom: "Tareas de exhibición pactada sin nombre de acuerdo ni obligación legal.",
+        cause: "exhibition_type = 'AGREED' sin agreement_details respondió 201 en estado DRAFT (Caso D2 / GAP-VAR-03).",
+        risk: "Pérdida de trazabilidad legal en auditorías de trade marketing.",
+        fix: "Activar el model_validator de Pydantic en TaskConfigurationCreate tanto para DRAFT como para PUBLISHED."
+      },
+      {
+        id: "GOT-15",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "Falta de Validación de Solapamiento de Locales (Brecha B1)",
+        symptom: "Un mismo local está asignado a dos FDEs vigentes en el mismo mes.",
+        cause: "tc2 ejecutaba checklocalsFde y ofrecía resolver conflictos. Nova no valida solapes al crear/editar tramos (Brecha B1).",
+        risk: "Doble cómputo y ponderación duplicada de notas para una misma sala comercial.",
+        fix: "Implementar domain/fde/locales_solape.py y bloquear con HTTP 409 Conflict si hay cruce de salas."
+      },
+      {
+        id: "GOT-16",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Límite de Peso Mensual Huérfana de Invocación (Brecha B2)",
+        symptom: "FDEs de un mismo mes pueden sumar más de 100% en tiempo de creación.",
+        cause: "La función validate_month_weight_limit existe en el dominio pero ningún endpoint la invoca en runtime (Brecha B2).",
+        risk: "Puntaje máximo de sala superior a 100 puntos en dashboards ejecutivos.",
+        fix: "Invocar obligatoriamente validate_month_weight_limit en los commands de creación y edición bajo lock transaccional."
+      },
+      {
+        id: "GOT-17",
+        domain: "seguridad",
+        domain_label: "Multi-tenant",
+        severity: "primary",
+        severity_label: "Baja",
+        title: "Escala Semáforo sin Validación de Grupo Autorizado (Brecha B3)",
+        symptom: "Cualquier usuario autenticado de la organización puede alterar umbrales.",
+        cause: "tc2 exigía grupo fde_editar_escala. Nova no valida permiso fino fuera de modo enforce de IAM (Brecha B3).",
+        risk: "Cambio no autorizado de metas de bonificación de tiendas.",
+        fix: "Activar JWT_AUTH_MODE=enforce y validar el código fde.escala.edit contra tc4-iam."
+      },
+      {
+        id: "GOT-18",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "primary",
+        severity_label: "Baja",
+        title: "Falta de Trazabilidad en Auditoría de Cancelación (Brecha B4)",
+        symptom: "Modificaciones críticas en FDE no dejan registro de qué usuario las realizó.",
+        cause: "En modo off/log de JWT, el autor se registra como 'servicio' anónimo en fde.fde_log_usuario.",
+        risk: "Incumplimiento de políticas de auditoría interna SOX/SOC2.",
+        fix: "Extraer el username del token firmado de forma obligatoria en la migración 005 de auditoría."
+      },
+      {
+        id: "GOT-19",
+        domain: "tareas",
+        domain_label: "Tareas & Ciclo",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Fragmentación Temporal en Tareas de Algoritmo (Regla R8)",
+        symptom: "Calificaciones de FDE desincronizadas entre salas similares.",
+        cause: "Al generar 1 tarea por cada fila de local+SKU, el promotor responde alertas en días distintos, diluyendo la foto integral de la visita.",
+        risk: "Comparativas injustas de Perfect Store entre salas de alta y baja frecuencia de visita.",
+        fix: "Consolidar las alertas diarias de algoritmo en una tarea resumen por local y categoría como hacía tc2."
+      },
+      {
+        id: "GOT-20",
+        domain: "tareas",
+        domain_label: "Tareas & Ciclo",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Rechazo de Tareas CHECKLIST en Importador Excel (Caso C7)",
+        symptom: "Error 400 task_type 'CHECKLIST' no soportado al subir plantillas masivas.",
+        cause: "tc4-execution-importer-service tiene una lista cerrada en task_type.go que solo admite EXHIBITION, PROMOTION y FACING.",
+        risk: "Imposibilidad de migrar masivamente tareas de auditoría de encuestas.",
+        fix: "Habilitar soporte de CHECKLIST en template_service.go y en el parser de hojas de datos de Excel."
+      },
+      {
+        id: "GOT-21",
+        domain: "catalogo",
+        domain_label: "Catálogo & Datos",
+        severity: "primary",
+        severity_label: "Baja",
+        title: "Falta de Auto-creación de Tipos de Promoción en Carga (Caso P2)",
+        symptom: "Rechazo con error 400 de filas con tipos de promoción nuevos en campañas masivas.",
+        cause: "tc2 usaba get_or_create. Nova exige que el tipo ya exista en promotion_type_repository.",
+        risk: "Fricción operativa para equipos de trade marketing durante lanzamientos express.",
+        fix: "Ofrecer flag opcional de auto-aprovisionamiento de catálogos en el importador masivo."
+      },
+      {
+        id: "GOT-22",
+        domain: "roles",
+        domain_label: "Roles & Asignación",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Facing Medido a Nivel de Marca vs FDE Evaluado por SKU",
+        symptom: "Imposibilidad de auditar el share de caras de un producto específico en FDE.",
+        cause: "La plantilla estándar de FACING en Nova captura por marca (Columna D), no por SKU (GAP-VAR-06).",
+        risk: "Incompatibilidad con KPIs de Perfect Store que exigen share de lineal por SKU estratégico.",
+        fix: "Habilitar la variante FACING_PRODUCTO con captura por SKU y tipo de mueble en la app móvil."
+      },
+      {
+        id: "GOT-23",
+        domain: "fde",
+        domain_label: "FDE & Analítica",
+        severity: "purple",
+        severity_label: "Media",
+        title: "Desaparición del Cumplimiento en Descarga de Resultados (Caso C4)",
+        symptom: "Reportes descargados por usuarios operativos no traen si la tarea cumplió o no.",
+        cause: "POST /tasks/download/ genera hoja 'Resultados' con 13 columnas pero ninguna de cumplimiento (Brecha E8).",
+        risk: "Los supervisores en terreno no pueden validar qué tiendas alcanzaron la meta sin entrar a BI.",
+        fix: "Incorporar el resultado del cómputo de la plantilla en el endpoint de exportación de resultados."
+      },
+      {
+        id: "GOT-24",
+        domain: "tareas",
+        domain_label: "Tareas & Ciclo",
+        severity: "warning",
+        severity_label: "Alta",
+        title: "Cero CronJobs Desplegados para Algoritmos (GAP-ALG-03)",
+        symptom: "Alertas de quiebre y sobrestock no se calculan diariamente sin gatillo manual.",
+        cause: "En Kubernetes de dev y qa hay 0 CronJobs con prefijo 'algor'. Solo corren si un servicio llama al endpoint (Caso A3).",
+        risk: "Ausencia total de tareas inteligentes para promotores en clientes de Nova.",
+        fix: "Desplegar CronJob programado en GKE que invoque POST /algorithm/process de forma periódica a las 05:00."
+      }
+    ];
+
+    let currentGotchaDomain = 'all';
+
+    function setGotchaDomain(domain, btn) {
+      currentGotchaDomain = domain;
+      document.querySelectorAll('#tab-gotchas .btn-action').forEach(b => b.classList.remove('active-pill'));
+      btn.classList.add('active-pill');
+      renderGotchas();
+    }
+
+    function filterGotchas() {
+      renderGotchas();
+    }
+
+    function renderGotchas() {
+      const container = document.getElementById('gotchasContainer');
+      if (!container) return;
+
+      const q = (document.getElementById('gotchaSearch')?.value || '').toLowerCase();
+
+      const filtered = GOTCHAS_DATA.filter(g => {
+        const matchesDomain = currentGotchaDomain === 'all' || g.domain === currentGotchaDomain;
+        const matchesText = !q || 
+          g.id.toLowerCase().includes(q) ||
+          g.title.toLowerCase().includes(q) ||
+          g.symptom.toLowerCase().includes(q) ||
+          g.cause.toLowerCase().includes(q) ||
+          g.risk.toLowerCase().includes(q) ||
+          g.fix.toLowerCase().includes(q);
+        return matchesDomain && matchesText;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div style="grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--text-muted);">No se encontraron gotchas que coincidan con la búsqueda.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(g => {
+        return `
+          <div class="card" style="background:var(--surface-card); margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <span class="badge badge-primary">${g.id}</span>
+                  <span class="badge badge-${g.severity}">${g.severity_label}</span>
+                </div>
+                <span class="badge badge-purple">${g.domain_label}</span>
+              </div>
+              <h4 style="font-size:15px; font-weight:700; margin-bottom:10px; color:var(--text);">${g.title}</h4>
+              
+              <div style="font-size:12.5px; margin-bottom:8px;">
+                <strong style="color:var(--danger);">⚠️ Síntoma:</strong> ${g.symptom}
+              </div>
+              <div style="font-size:12.5px; margin-bottom:8px; color:var(--text-muted);">
+                <strong style="color:var(--text);">🔍 Causa:</strong> ${g.cause}
+              </div>
+              <div style="font-size:12.5px; margin-bottom:12px; color:var(--text-muted);">
+                <strong style="color:var(--warning);">💥 Riesgo:</strong> ${g.risk}
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:10px; font-size:12px; color:var(--primary);">
+              <strong>🛠️ Solución:</strong> ${g.fix}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
