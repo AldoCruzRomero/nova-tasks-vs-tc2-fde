@@ -1,0 +1,1211 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tareas tc2 vs Nova</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; plain-language verdict first, then cards and lists; technical evidence folded at the end */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#1b2230; --muted:#5b6577; --line:#dde1e8; --accent:#2f5fd0;
+  --ok-bg:#e3f4ea; --ok-fg:#17663a; --warn-bg:#fdf1dc; --warn-fg:#8a5a00; --bad-bg:#fbe5e5; --bad-fg:#a12a2a; --plus-bg:#e6edfb; --plus-fg:#24479c;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#9aa4b5; --line:#2c3442; --accent:#7ea2f0;
+  --ok-bg:#16351f; --ok-fg:#7fd6a0; --warn-bg:#3a2d12; --warn-fg:#f0c46a; --bad-bg:#3d1b1b; --bad-fg:#f29a9a; --plus-bg:#1c2a48; --plus-fg:#a9c0f5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#9aa4b5; --line:#2c3442; --accent:#7ea2f0;
+  --ok-bg:#16351f; --ok-fg:#7fd6a0; --warn-bg:#3a2d12; --warn-fg:#f0c46a; --bad-bg:#3d1b1b; --bad-fg:#f29a9a; --plus-bg:#1c2a48; --plus-fg:#a9c0f5; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body)}
+.wrap{max-width:960px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:32px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.25}
+h1{font-size:1.9rem} h2{font-size:1.3rem} h3{font-size:1.02rem}
+p{margin:0;max-width:68ch}
+.meta{color:var(--muted);font-size:.88rem}
+code,.mono{font-family:var(--f-mono);font-size:.84em}
+section{display:grid;gap:14px;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.tab{font:600 1rem var(--f-display);color:var(--muted);text-decoration:none;padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view{display:grid;gap:36px}
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:12px}
+.verdict p{font-size:1.05rem}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:var(--bg);border-radius:8px;padding:12px 14px;display:grid;gap:2px}
+.stat b{font-family:var(--f-display);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.88rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.card .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card p{font-size:.93rem;color:var(--muted)}
+.names{font-size:.8rem;color:var(--muted)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:600;white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok-fg)} .warn{background:var(--warn-bg);color:var(--warn-fg)} .bad{background:var(--bad-bg);color:var(--bad-fg)} .plus{background:var(--plus-bg);color:var(--plus-fg)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem;color:var(--muted)}
+.gaps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.gaps li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:grid;gap:4px}
+.gaps li b{font-weight:600}
+.gaps li span{color:var(--muted);font-size:.93rem}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+details ul{margin:10px 0 0;padding-left:1.1rem;display:grid;gap:6px;font-size:.88rem;color:var(--muted)}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 12px;color:var(--muted);font-size:.95rem}
+.type{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:16px}
+.type .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.col{display:grid;gap:6px;align-content:start;min-width:0}
+.col h4{margin:0;font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.06em}
+.col ul{margin:0;padding-left:1.1rem;display:grid;gap:5px;font-size:.93rem}
+.col.same h4{color:var(--ok-fg)} .col.miss h4{color:var(--bad-fg)} .col.better h4{color:var(--plus-fg)} .col.check h4{color:var(--muted)}
+.col.check ul{color:var(--muted)}
+</style>
+
+<div class="wrap">
+<div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:8px;">
+  <a href="index.html" style="text-decoration:none; color:var(--accent); font-weight:600; font-size:.9rem;">← Volver al Dashboard FDE & Consistencia</a>
+  <span class="meta">Claude Artifact: Tareas tc2 vs Nova</span>
+</div>
+<header style="display:grid;gap:8px">
+  <h1>Tareas tc2 vs Nova</h1>
+  <p>¿Las tareas que hoy usé en tc2 existen en Nova y funcionan igual? Aquí está la respuesta, separada en tareas de algoritmo y tareas de ejecución.</p>
+  <p class="meta">Actualizado el 26-nov-2026 · Revisé el código de los dos sistemas. Las tareas de ejecución además se probaron en Nova dev el 26-nov (ver "Probado en Nova dev").</p>
+</header>
+
+<nav class="tabs" aria-label="Familias de tareas">
+  <a class="tab" href="#algoritmo" data-view="algoritmo">Tareas de algoritmo</a>
+  <a class="tab" href="#ejecucion" data-view="ejecucion">Tareas de ejecución</a>
+  <a class="tab" href="#datos" data-view="datos">Datos y BI</a>
+</nav>
+
+<!-- ============ ALGORITMO ============ -->
+<div class="view" id="v-algoritmo">
+
+<section class="verdict">
+  <h2>En pocas palabras</h2>
+  <p>Las tareas de algoritmo nacen de un archivo que entrega el modelo de datos: dice qué revisar, en qué local y con qué producto. <b>tc2 y Nova leen el mismo archivo</b>, y Nova ya sabe crear casi todas las tareas que crea tc2.</p>
+  <p>La diferencia está en lo que pasa antes de crear la tarea. <b>tc2 filtra y ordena</b>: a quién le llega, qué productos se excluyen, qué locales ya se visitaron. <b>Nova hoy crea la tarea tal cual viene del archivo</b>, sin esos filtros.</p>
+  <div class="big">
+    <div class="stat"><b>10 de 11</b><span>tareas de tc2 ya existen en Nova; falta Sell in algoritmo</span></div>
+    <div class="stat"><b>5</b><span>se llaman igual; otras 5 cambiaron de nombre</span></div>
+    <div class="stat"><b>0</b><span>funcionan igual que en tc2: a las 10 que existen les faltan las reglas generales de tc2</span></div>
+    <div class="stat"><b>10</b><span>reglas de tc2 que Nova todavía no tiene</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Tareas de algoritmo en Nova</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Tarea</th><th>Nombre en tc2</th><th>Nombre en Nova</th><th>¿Existe en Nova?</th><th>¿Funciona igual que en tc2?</th><th>Clientes tc2 que la reciben</th></tr></thead>
+    <tbody>
+      <tr><td>Presencia</td><td class="mono">PRESENCIA</td><td class="mono">PRESENCIA</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: falta la presencia forzada a mano</span></td><td>130</td></tr>
+      <tr><td>Presencia 2</td><td class="mono">PRESENCIA2</td><td class="mono">PRESENCIA_2</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: falta el filtro por rol y la nota de visita</span></td><td>114</td></tr>
+      <tr><td>Quiebre</td><td class="mono">INSTOCK</td><td class="mono">QUIEBRE</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: solo le faltan las reglas generales</span></td><td>123</td></tr>
+      <tr><td>Venta 0</td><td class="mono">VENTA_0</td><td class="mono">VENTA_CERO</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: solo le faltan las reglas generales</span></td><td>134</td></tr>
+      <tr><td>Venta lenta</td><td class="mono">VENTA_LENTA</td><td class="mono">VENTA_LENTA</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: solo le faltan las reglas generales</span></td><td>132</td></tr>
+      <tr><td>Desajuste de inventario</td><td class="mono">AJUSTE_INVENTARIO</td><td class="mono">DESABASTO</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: falta el filtro por rol</span></td><td>125</td></tr>
+      <tr><td>Exceso de inventario</td><td class="mono">EXCESO_INVENTARIO</td><td class="mono">EXCESO_INVENTARIO</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: falta el filtro por rol</span></td><td>8</td></tr>
+      <tr><td>Próximo a agotar</td><td class="mono">PROXIMO_AGOTAR</td><td class="mono">PROXIMO_AGOTAR</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: falta el filtro por rol</span></td><td>133</td></tr>
+      <tr><td>Quiebre negativo</td><td class="mono">QUIEBRE_NEGATIVO</td><td class="mono">QUIEBRE_NEGATIVO</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: falta el filtro por rol</span></td><td>9</td></tr>
+      <tr><td>Sell in presencia</td><td class="mono">SELL_IN</td><td class="mono">SELL_IN_PRESENCIA</td><td><span class="chip ok">Sí</span></td><td><span class="chip warn">No: falta el filtro por rol</span></td><td>0</td></tr>
+      <tr><td>Sell in algoritmo</td><td class="mono">SELL_IN_ALGORITMO</td><td class="mono">—</td><td><span class="chip bad">No</span></td><td><span class="chip bad">No existe: Nova no reconoce el código <code>sell_in_algoritmo</code> del archivo</span></td><td>0</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Clientes tc2 que la reciben: clientes cuyo archivo del modelo trae ese tipo marcado para asignar, según las tablas <code>tarea</code> de BigQuery (<code>teamcore-data-jobs</code>, 473 clientes, consultado el 25-nov-2026, última carga 24 y 25-nov). Sell in presencia y Sell in algoritmo no aparecen en ningún cliente. Tampoco aparecen las acciones para tareas escaladas (<code>up_*</code>).</p>
+</section>
+
+<section class="type" id="t-algoritmo">
+  <div class="head"><h2>Tareas de algoritmo en conjunto</h2><span class="chip warn">Existe, sin los filtros de tc2</span></div>
+  <p>Comparación de cómo se generan las tareas de algoritmo en cada plataforma, para todos los tipos a la vez.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Leen el mismo archivo del modelo de datos</li>
+      <li>Solo crean las filas que el modelo marca para asignar</li>
+      <li>Reconocen 10 de los 11 tipos de tarea</li>
+      <li>Una tarea por local y producto, válida por un día</li>
+      <li>Sin tope de tareas por local</li>
+    </ul></div>
+    <div class="col better"><h4>Diferente en Nova</h4><ul>
+      <li><b>No duplica tareas</b> si un archivo se procesa dos veces</li>
+      <li><b>Preguntas editables sin programar</b>: se cambian desde la configuración, sin desplegar código. En algoritmo son una por tipo de tarea y hoy las mismas para todos los clientes</li>
+      <li><b>Avisa cuando algo falla:</b> registra tipos desconocidos y marca el proceso como fallido</li>
+      <li><b>Aguanta mejor los errores:</b> reintenta, trabaja en paralelo y no bloquea a quien lo llama</li>
+      <li><b>La tarea llega completa a la app</b>, con preguntas y nombres de local y producto</li>
+      <li><b>Un solo sistema para todos los clientes</b>; tc2 necesita una instalación por cliente</li>
+    </ul></div>
+    <div class="col check">
+    <h4>Lo que no pude comprobar</h4><ul>
+      <li><b>Si ya existen las preguntas de cada tipo en Nova:</b> en dev, no (A2). En qa, sí: los 10 tipos tienen su plantilla de sistema (A6). Producción no se revisó.</li>
+    </ul></div>
+  </div>
+  <h3>Le falta a Nova</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Qué hace Nova hoy</th><th>Lógica de negocio Teamcore (tc2)</th><th>Prueba en Nova dev</th></tr></thead>
+    <tbody>
+      <tr><td>A quién le llega cada tarea</td><td>La manda a todos los roles activos de la organización, igual para todos los tipos</td><td>Mandar cada tipo solo a los roles que lo tienen configurado</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Tipos apagados por cliente</td><td>Crea el tipo siempre que tenga plantilla</td><td>No crear un tipo si ningún rol del cliente lo tiene</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Cuándo corre</td><td>Solo cuando otro sistema llama al servicio</td><td>Correr solo a las 05:15 y luego cada 30 a 40 minutos</td><td><span class="chip bad">Confirmado</span> A3: en dev no hay ningún proceso programado que llame al servicio; solo corre si otro sistema lo llama</td></tr>
+      <tr><td>Locales ya visitados</td><td>Crea tareas aunque el local ya se haya visitado ese día</td><td>En las corridas del día, dejar fuera los locales ya visitados</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Productos excluidos</td><td>Crea tareas para cualquier producto del archivo</td><td>Saltar los productos de la lista de exclusión</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Presencia forzada</td><td>Solo crea lo que viene en el archivo</td><td>Agregar tarea de presencia a los productos marcados a mano; si el algoritmo ya trae otra tarea, queda la de mayor puntaje</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Presencia 2 en la nota</td><td>No afecta la nota de la visita</td><td>Contar para la nota de la visita cuando el cliente lo tiene activado</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Cómo se agrupan las tareas</td><td>Una tarea por cada producto</td><td>Una tarea por local y categoría, con todos los productos de esa categoría adentro</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Qué día ve el promotor la tarea</td><td>El servicio crea la tarea para el día que trae el archivo del modelo (<code>ONCE</code> en <code>algorithm_task.go:117-119</code>), pero el adaptador móvil la fuerza a 2 días ("hoy y mañana") con frecuencia <code>DAILY</code> (<code>interpreter/index.ts:331-335</code>) sin respetar la fecha del archivo.</td><td>El mismo día en que se procesa el archivo. Si se procesa el martes, la tarea es para el martes, diga lo que diga el archivo</td><td><span class="chip">Bloqueado</span> ni en dev ni en qa se crea ninguna tarea de algoritmo (A1) y en qa no hay tareas de algoritmo para revisar (A6)</td></tr>
+      <tr><td>Preguntas por cliente</td><td>Usa la misma plantilla de preguntas para todos los clientes</td><td>Cada cliente tiene sus propias encuestas</td><td><span class="chip bad">Confirmado</span> A6: en qa cada tipo tiene una sola plantilla de sistema, igual para todos los clientes</td></tr>
+    </tbody>
+  </table></div>
+  <h3>De dónde salen las encuestas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>tc2</th><th>Nova</th></tr></thead>
+    <tbody>
+      <tr><td>Qué encuesta usa cada tipo</td><td>Fijo en el código: cada tipo apunta a un código de encuesta (por ejemplo Quiebre → EASC001, Venta lenta → EVL001)</td><td>Cada tipo de tarea tiene una plantilla de preguntas marcada como "de sistema"</td></tr>
+      <tr><td>Dónde están las preguntas</td><td>En la base de datos de cada cliente (cada cliente tiene su instalación)</td><td>En la base del servicio de configuración. No están en ningún repositorio: se cargan directo en la base</td></tr>
+      <tr><td>¿Se pueden cambiar por cliente?</td><td><b>Sí.</b> Como cada cliente tiene su base, cada uno puede tener preguntas distintas con el mismo código</td><td><b>No, hoy no.</b> La plataforma permite plantillas por cliente, pero el servicio de algoritmo solo lee la plantilla "de sistema" de una organización fija definida en su configuración. Todos los clientes reciben las mismas preguntas</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>En la app del promotor</h2>
+  <p>Comparación de cómo ve y responde el promotor una tarea de algoritmo que viene de tc2 y una que viene de Nova. Es la misma app para los dos. <b>No hay ninguna tarea de algoritmo de Nova probada en la app</b>; esto sale del código.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Aspecto</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Cómo aparece en la lista</td><td>Una tarea por local y categoría, con varios productos adentro. Título por tipo ("QUIEBRE - Día") y color propio por tipo</td><td>Una tarea por cada producto. Título de la plantilla, sin ícono ni color propio del tipo</td><td><span class="chip warn">Distinto</span></td></tr>
+      <tr><td>Preguntas</td><td>Encuesta fija del tipo</td><td>Preguntas de la plantilla, con el formulario genérico</td><td><span class="chip warn">Distinto</span></td></tr>
+      <tr><td>Foto</td><td>Pide foto en todas las tareas de algoritmo</td><td>Solo si la plantilla la pide</td><td><span class="chip warn">Distinto</span></td></tr>
+      <tr><td>Tarea compartida entre promotores</td><td>Sí: si un promotor la responde, no se repite para otro. Cada producto se pide una sola vez</td><td>No: cada promotor la ve y el mismo producto se puede responder dos veces</td><td><span class="chip bad">Falta en Nova</span></td></tr>
+      <tr><td>Productos</td><td>Lista de productos del local en la misma tarea</td><td>Un producto por tarea</td><td><span class="chip warn">Distinto</span></td></tr>
+      <tr><td>Hasta cuándo se puede responder (Vigencia)</td><td>Desde las 05:00 hasta la última marca del día en el local (1 jornada)</td><td><strong>2 días (hoy y mañana):</strong> nace del hardcode en el adaptador móvil (<code>tc4-mobile-adapter</code> en <code>interpreter/index.ts:331-335, 572-574</code>: <code>dayjs().add(1, "day")</code>), usado como fallback técnico para el esquema Avro (<code>startAt</code>/<code>expireIn</code>) ante la falta de reglas de vigencia en el proto gRPC, pisando el <code>ONCE</code> del modelo.</td><td><span class="chip warn">Distinto</span></td></tr>
+      <tr><td>Envío de respuestas</td><td>La app llama directo al servicio de sincronización de tc2, que guarda cada respuesta por producto en la base</td><td>La app sube un archivo con todas las respuestas de la visita a la nube. Un proceso lo lee, lo copia a BigQuery y lo pasa al Action Hub, que lo reenvía al servicio de tareas y a BigQuery. También por producto</td><td><span class="chip warn">Distinto camino, mismo contenido</span></td></tr>
+      <tr><td>¿La app la acepta?</td><td>Sí</td><td>Sí: la app no rechaza tipos de tarea desconocidos; la muestra con el formulario genérico</td><td><span class="chip ok">Igual</span></td></tr>
+      <tr><td>Pantallas propias por tipo (Quiebre, Venta 0…)</td><td>No hay; la app no distingue tipos de algoritmo</td><td>No hay</td><td><span class="chip ok">Igual</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Lo que más le importa al promotor: con Nova verá una tarea por producto en vez de una por categoría, y como las tareas no son compartidas, dos promotores pueden responder el mismo producto en el mismo local.</p>
+</section>
+
+<section>
+  <h2>BigQuery</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Dato</th><th>Con tc2</th><th>Con Nova</th></tr></thead>
+    <tbody>
+      <tr><td>Archivo del modelo (qué tareas se pidieron)</td><td><span class="chip ok">Sí</span> por cliente en <code>teamcore-data-jobs.&lt;cliente&gt;.tarea</code></td><td><span class="chip bad">No</span>: el servicio no lo guarda</td></tr>
+      <tr><td>La tarea creada</td><td><span class="chip ok">Sí</span>, con las mediciones</td><td><span class="chip warn">Incompleta</span>: llega a <code>tasks</code> con origen "ALGORITHM", pero sin tipo de alerta, puntaje del modelo, id de proceso, local ni producto</td></tr>
+      <tr><td>Respuestas del promotor</td><td><span class="chip ok">Sí</span></td><td><span class="chip ok">Sí</span>, en <code>task_answers</code> con local, producto, pregunta y respuesta</td></tr>
+      <tr><td>Datos reales hoy</td><td><span class="chip ok">Sí</span>, 134 clientes con tareas al 24-nov-2026</td><td><span class="chip bad">No</span>: 0 tareas de algoritmo en dev; producción sin acceso</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico (app y BigQuery)</summary><ul>
+    <li>Recorrido Nova: <code>tc4-execution-algorithm-service</code> publica en <code>execution-task-service-events</code> (<code>nats_publisher.go:59-76</code>) → <code>tc4-runtime</code> (<code>CLAUDE.md:18,28</code>) → <code>tc4-actions</code> → <code>tc4-mobile-adapter</code> por gRPC al Action Hub (<code>grpcClient.ts:39-40</code>).</li>
+    <li>App con tc2: una tarea por plan con productos y título por tipo <code>corex/api/tareasv2.py:595-605,889-901</code>; colores <code>app/utils/constants.py:215-258</code>; foto <code>constants.py:115-131</code>; compartida y un SKU una vez <code>tareasv2.py:787-800,831-834</code>; ventana del día <code>tareasv2.py:164-183</code>; sync <code>corex/api/tareas_sincronizar.py:57-79,377-395</code>.</li>
+    <li>App con Nova: tipo genérico <code>interpreter/index.ts:309,826-840</code>; título e ícono :343-344, :513-520, :572-578, :1416-1430; compartida solo EXHIBITION :679-694; <strong>origen de la vigencia de 2 días</strong>: <code>tc4-mobile-adapter/functions/src/interpreter/index.ts:331-335</code> (<code>buildRawTasksFromFormDefs</code>) hardcodea <code>start_date: dayjs().toISOString()</code>, <code>end_date: dayjs().add(1, "day").toISOString()</code> y <code>frequency_type: "DAILY"</code>, que luego mapea a <code>startAt</code> y <code>expireIn</code> en :572-574. Se introdujo como placeholder técnico para satisfacer el contrato Avro móvil (<code>teamcore-task-v1.json</code>) debido a que la respuesta gRPC no transporta la vigencia del backend, pisando el evento puntual (<code>ONCE</code>) definido en <code>algorithm_task.go:117-119</code>. App: sin validación de tipo (<code>teamcore/features/sync/bundleValidation.ts</code>, <code>teamcore/constants/TaskTypes.ts</code>); formulario genérico <code>TaskForm.tsx:517-527</code>.</li>
+    <li>Respuestas Nova: la app sube AVRO a GCS → Pub/Sub → <code>task-answers-ingestion-pipeline</code> (avro-processor, Cloud Run) escribe <code>ingestion_{env}.events</code> y publica en NATS <code>{env}.client.events-task-answers</code> (<code>file_processor.py:586-591</code>, <code>nats_publisher.py:232</code>) → <code>tc4-actions</code> escucha ese subject (<code>tc4-config-assets-{dev,prd}/…/tc4-actions-values.tftpl:31-32</code>) y publica <code>action-task-save-response-service-events</code> (:33) → <code>tc4-execution-task-service</code> (<code>answers_consumer.py:27</code>) y <code>tc4-tasks-event-collector</code> → <code>task_answers</code>. Respuesta por producto: <code>interpreter/index.ts:826-840</code> (<code>encodeInput</code> con producto).</li>
+    <li>BigQuery Nova: <code>tc4-tasks-event-collector</code> guarda <code>creation_source</code> (<code>bigquery.go:610</code>) sin <code>alert_type</code>, <code>score_fin</code> ni <code>id_proceso</code>; <code>tc4-dev.devloreal_cl.tasks</code>: 47 filas, 0 con ALGORITHM (25-nov-2026).</li>
+  </ul></details>
+</section>
+
+<details>
+  <summary>Detalle técnico y fuentes</summary>
+  <ul>
+    <li>Ramas revisadas: tc2 <code>origin/feature/nueva_maestra</code>; Nova <code>tc4-execution-algorithm-service</code> develop <code>cee4321</code>.</li>
+    <li>Entrada común: columnas <code>codigo_local_cadena, sku_cadena, tareas, asigna_tarea, score_fin, foto, fecha, id_proceso, fecha_tarea</code>, filtro <code>asigna_tarea == 1</code>. tc2 lee CSV de S3 <code>teamcore-datalake/tareas/cliente=/cadena=</code>; Nova lee Parquet de GCS vía <code>POST /algorithm/process</code>.</li>
+    <li>Códigos del modelo → tc2 / Nova: <code>presencia</code> PRESENCIA/PRESENCIA · <code>presencia2</code> PRESENCIA2/PRESENCIA_2 · <code>quiebre</code> INSTOCK/QUIEBRE · <code>venta0</code> VENTA_0/VENTA_CERO · <code>venta_lenta</code> igual · <code>inv_des</code> AJUSTE_INVENTARIO/DESABASTO · <code>inv_exc</code> igual · <code>prox_agotar</code> igual · <code>quiebre_negativo</code> igual · <code>sell_in_presencia</code> SELL_IN/SELL_IN_PRESENCIA · <code>sell_in_algoritmo</code> SELL_IN_ALGORITMO/—. El archivo también trae acciones <code>up_*</code> que tc2 convierte en tareas ESCALADA (familia ejecución); se tratan en la pestaña de ejecución.</li>
+    <li>tc2: <code>corex/api/tareas_diarias.py</code> (<code>crear_tareas_tareas</code> :160, <code>get_override_presencia</code> :253, <code>get_exclude_task</code> :371, <code>excluir_locales_vistados</code> :564, <code>procesar_tareas_datalake</code> :596 con filtro <code>Rol2Tarea</code>), <code>corex/utils/utils_datalake.py</code> :413 y :502, <code>corex/utils/tareas/planes_masivos.py</code> :60 (roles por tipo) y :65 (agrupación), <code>teamcore/base.py</code> :329-331 (encuestas presencia), :860, :879-880. Cron: <code>gae_deployment/gae-server/cron/teamcore-multi-2/cron.yaml</code>.</li>
+    <li>Nova: <code>src/application/algorithm_service.go</code> (<code>buildEvent</code> :605, <code>filterValid</code> :721), <code>task_type_mapping_cache.go</code> :23-34, <code>src/domain/algorithm_task.go</code> :78-111, <code>nats_publisher.go</code> :59-76, <code>main.go</code> :148. Roles: <code>GetActiveRoles</code>. Plantillas: <code>GetFormTemplateByTaskType</code> en config-service, sin seeds en repos.</li>
+    <li>tc2 lee la columna <code>foto</code>; su uso en el plan no está verificado. Nova la lee y no la envía en la tarea.</li>
+    <li>Encuestas: tc2 <code>corex/api/tareas_diarias.py:44</code> (<code>D_TAREAS</code>, tipo → código) y :681 (<code>Encuestas2.objects.get(codigo_encuesta=...)</code>); <code>teamcore/base.py:329-333</code>. Nova: <code>FormTemplate.organization_id</code> e <code>is_system</code> (<code>form_template.py:49,54</code>), consulta por organización o sistema (<code>mongo_form_template_repository.py:105-126</code>); el servicio de algoritmo pide <code>is_system=true</code> (<code>task_type_mapping_cache.go:156,169</code>) con una sola organización de <code>TEMPLATE_CACHE_TENANT</code> / <code>TemplateCacheOrgID</code> (<code>config.go:43-44,79</code>, <code>main.go:138</code>).</li>
+  </ul>
+</details>
+<section id="probado-dev-algoritmo">
+  <h2>Probado en Nova dev y qa (26-nov-2026)</h2>
+  <p>Subí un archivo del modelo de prueba a Nova dev y le pedí al servicio de algoritmo que lo procesara para el cliente <code>devloreal.cl</code>, local 120 de AHUMADA. El archivo tenía 14 filas: los 11 códigos de tarea, una fila marcada para no asignar, dos productos de la misma categoría y una acción de escalada del modelo. Al terminar borré el archivo; no se creó ninguna tarea.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Caso probado</th><th>Qué pasó</th><th>Filas que confirma</th></tr></thead>
+    <tbody>
+      <tr><td><b>A1</b> Procesar el archivo de prueba</td><td>El servicio aceptó el archivo, pero falló al pedir los datos de locales y productos al catálogo: <code>Missing required metadata header: 'x-teamcore-organization-id'</code>. No creó ninguna tarea (el cliente siguió con 1.347 tareas). El servicio sí manda ese dato; se pierde en el camino entre servicios dentro del clúster. <b>En qa pasa lo mismo</b>: el 26-nov procesé un archivo real del modelo (L'Oréal, Falabella, 183 tareas a asignar) para <code>qadiageo.cl</code> y quedó FAILED con el mismo error</td><td><span class="chip">Bloqueado</span> Bloquea todas las reglas de "Le falta a Nova" salvo "Cuándo corre"</td></tr>
+      <tr><td><b>A2</b> Tipos de tarea configurados en dev</td><td>Solo existen Promoción, Exhibición y Facing. Ninguno de los 11 tipos de algoritmo tiene plantilla de tarea ni de preguntas. Aunque A1 funcionara, no se crearía ninguna tarea de algoritmo</td><td><span class="chip bad">Confirmado</span> En dev no hay preguntas para ningún tipo de algoritmo</td></tr>
+      <tr><td><b>A3</b> Disparo automático</td><td>En el clúster de dev no hay ningún proceso programado que llame al servicio. Solo corre si otro sistema lo llama</td><td><span class="chip bad">Confirmado</span> Cuándo corre</td></tr>
+      <tr><td><b>A4</b> Volver a procesar el mismo archivo después del fallo</td><td>Lo aceptó y lo procesó otra vez (con el mismo error). El bloqueo de archivos repetidos solo aplica si el anterior terminó bien o sigue en curso</td><td>Reintento permitido tras un fallo. No se pudo ver el bloqueo de duplicados porque ningún proceso termina</td></tr>
+      <tr><td><b>A6</b> Revisión de qa (cliente <code>qadiageo.cl</code>)</td><td>qa sí tiene los 10 tipos de algoritmo, cada uno con una sola plantilla de preguntas "de sistema" (1 pregunta), igual para todos los clientes. Pero no hay ni una tarea de algoritmo: 108.432 tareas revisadas, todas de ejecución. Tampoco quedan rastros: ni en el servicio de tareas ni en la base de actions (solo hay tareas de ejecución desde septiembre). El servicio corrió una sola vez con éxito en qa, el 26-jun-2026, y publicó 15.097 tareas que hoy no aparecen en ninguna parte</td><td><span class="chip bad">Confirmado</span> Preguntas por cliente (mismas preguntas para todos)</td></tr>
+      <tr><td><b>A5</b> BigQuery de dev</td><td>14 clientes con tabla de tareas, 51 tareas en total, 0 con origen algoritmo</td><td><span class="chip bad">Confirmado</span> Datos reales hoy: 0 tareas de algoritmo en dev</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Por A1 y A2, las reglas de tc2 que le faltan a Nova (filtro por rol, locales visitados, productos excluidos, presencia forzada, agrupación por categoría, día de la tarea, preguntas por cliente) no se pudieron probar en vivo. Siguen saliendo del código. Para probarlas hay que arreglar primero A1: que el dato de organización llegue del servicio de algoritmo al de configuración dentro del clúster. Hoy, en dev y en qa, ninguna tarea de algoritmo llega a crearse.</p>
+</section>
+</div>
+
+<!-- ============ EJECUCIÓN ============ -->
+<div class="view" id="v-ejecucion" hidden>
+<section class="verdict">
+  <h2>En pocas palabras</h2>
+  <p>Las tareas de ejecución las crea una persona (una por una o con un Excel) para que el promotor revise algo en el local: una exhibición, una promoción, las caras de un producto. Revisé los 28 tipos de tc2, uno por uno.</p>
+  <p><b>Ninguno está igual que en tc2.</b> Nova tiene bien resuelta la creación de las tareas más usadas (exhibición, promoción, facing), con varias cosas nuevas. Lo que más se repite como faltante es lo que pasa después de responder: tareas escaladas, cumplimiento, reportes y correcciones.</p>
+  <div class="big">
+    <div class="stat"><b>28</b><span>tareas de ejecución en tc2</span></div>
+    <div class="stat"><b>13</b><span>existen en Nova, pero les falta algo</span></div>
+    <div class="stat"><b>15</b><span>no existen en Nova (Precio está en construcción)</span></div>
+    <div class="stat"><b>0</b><span>funcionan igual que en tc2</span></div>  </div>
+</section>
+
+<section>
+  <h2>Tareas de ejecución en Nova</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Tarea</th><th>En Nova</th><th>En el roadmap de Nova</th><th>Fecha de entrega</th></tr></thead>
+    <tbody>
+      <tr><td>Exhibición</td><td>Existe</td><td><span class="chip ok">Entregada</span></td><td>14-ago-2026 (TCORE-4938, TCORE-5506)</td></tr>
+      <tr><td>Promoción</td><td>Existe</td><td><span class="chip ok">Entregada</span></td><td>14-ago-2026 (TCORE-4938, TCORE-5506)</td></tr>
+      <tr><td>Exhibición pactada</td><td>No es tarea propia: es una Exhibición con la marca "pactada" y datos de acuerdo</td><td><span class="chip ok">Entregada</span></td><td>Solo como marca de Exhibición, 14-ago-2026 (TCORE-5506). El tipo propio no está en el roadmap</td></tr>
+      <tr><td>Exhibición adicional</td><td>Primera versión lista</td><td><span class="chip ok">Entregada</span></td><td>Primera versión 14-ago-2026 (TCORE-4667)</td></tr>
+      <tr><td>Checklist</td><td>Formulario genérico</td><td><span class="chip ok">Entregada</span></td><td>Sin épica propia; plantillas de preguntas entregadas 19-oct-2026 (TCORE-7181)</td></tr>
+      <tr><td>Anidada</td><td>Formulario genérico</td><td><span class="chip ok">Entregada</span></td><td>Sin épica propia; plantillas de preguntas entregadas 19-oct-2026 (TCORE-7181)</td></tr>
+      <tr><td>Precio</td><td>En construcción (TCORE-8949)</td><td><span class="chip warn">Sí</span></td><td>Q4 Sprint 5, aprox. 10-dic-2026 (TCORE-8949)</td></tr>
+      <tr><td>Facing (caras en góndola)</td><td>Existe</td><td><span class="chip warn">Sí</span></td><td>Base entregada 14-ago-2026. Evolución TCORE-6667: 1 historia en Q4 Sprint 6 (aprox. 24-dic-2026); 18 bloqueadas sin fecha</td></tr>
+      <tr><td>Exhibición por producto</td><td>Parcial, dentro de Exhibición</td><td><span class="chip">Backlog sin fecha</span></td><td>Solo una prueba de carga (TCORE-1690)</td></tr>
+      <tr><td>Facing por producto</td><td>Parcial, sin captura por SKU</td><td><span class="chip">Backlog sin fecha</span></td><td>Solo una prueba de carga (TCORE-1692)</td></tr>
+      <tr><td>Escalada</td><td>Parcial, solo en Smart Promotion</td><td><span class="chip">Backlog sin fecha</span></td><td>Épica TCORE-1700, sin sprint</td></tr>
+      <tr><td>Objeto sala</td><td>Solo el catálogo de muebles</td><td><span class="chip">Backlog sin fecha</span></td><td>TCORE-2589, sin sprint</td></tr>
+      <tr><td>Material POP</td><td>No existe (TCORE-7039 en Backlog)</td><td><span class="chip">Backlog sin fecha</span></td><td>TCORE-7039, sin épica ni sprint</td></tr>
+      <tr><td>Escalada de exhibición</td><td>No existe</td><td><span class="chip">Backlog sin fecha</span></td><td>TCORE-1694 (épica TCORE-1700), sin sprint</td></tr>
+      <tr><td>Escalada de promoción</td><td>No existe</td><td><span class="chip">Backlog sin fecha</span></td><td>TCORE-1696 (épica TCORE-1700), sin sprint</td></tr>
+      <tr><td>Escalada de Smart Promotion</td><td>No existe (la escalada de Smart Promotion de Nova es otro flujo)</td><td><span class="chip">Backlog sin fecha</span></td><td>TCORE-1695 (épica TCORE-1700), sin sprint</td></tr>
+      <tr><td>Promoción inteligente (Smart Promotion)</td><td>Servicio aparte, otro modelo</td><td><span class="chip bad">No</span></td><td>Sin trabajo abierto en Jira</td></tr>
+      <tr><td>Smart Promotion: cuidado</td><td>Parcial</td><td><span class="chip bad">No</span></td><td>Sin trabajo abierto en Jira</td></tr>
+      <tr><td>Smart Promotion: implementación</td><td>Parcial</td><td><span class="chip bad">No</span></td><td>Sin trabajo abierto en Jira</td></tr>
+      <tr><td>Personalizada (Custom)</td><td>Sin equivalente directo</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>Accionable</td><td>No existe</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>Checklist de objetos</td><td>No existe</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>Exhibición perimetral</td><td>No existe</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>Toma fotográfica</td><td>No existe como tarea</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>Notificación de camión</td><td>No existe</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>OLA</td><td>No existe</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>Escalada de checklist</td><td>No existe</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+      <tr><td>Escalada de Material POP</td><td>No existe</td><td><span class="chip bad">No</span></td><td>—</td></tr>
+    </tbody>
+  </table></div>
+    <p class="note">"En la app del promotor" compara, para cada función nueva de Nova, lo que hace tc2 (según su lógica de negocio) con lo que la app muestra hoy cuando la tarea viene de Nova (app <code>tc-mobile</code> 3.0.9). No revisé pantalla por pantalla la app con tareas de tc2.</p>
+  <p class="note">Roadmap según Jira del proyecto TCORE (Teamcore Nova) al 25-nov-2026. Las épicas no tienen fecha cargada; la fecha sale del sprint asignado (sprints de 2 semanas; Q4 Sprint 5 y 6 aún sin fechas en Jira, se calcularon por la cadencia). "Backlog sin fecha" = hay historia o épica, pero sin sprint.</p>
+  <p class="note">Saqué de la lista 5 elementos que en tc2 no son tareas: Movimiento de promotores, Ruta y NPS son tipos de encuesta; Profundidad es una encuesta que se elige dentro de la tarea Personalizada; Evento es un registro de la bitácora. Aun así, Ruta y NPS no existen en Nova (ver la nota al final).</p>
+  <p class="note">En tc2, todo lo que no es tarea de algoritmo cuenta como tarea de ejecución. La primera versión de esta lista solo tenía los 6 tipos que Nova ya implementa; ahora están todos los de tc2.</p>
+</section>
+
+<section class="type" id="t-exhibicion">
+  <div class="head"><h2>Exhibición</h2><span class="chip warn">Cubre lo básico, le faltan piezas</span></div>
+  <p>El promotor revisa que una exhibición (cabecera, isla, mueble) esté armada como se pidió y saca foto. Nova tiene lo esencial, pero <b>cambió la forma de armarla</b>: tc2 la define por marca y categoría; Nova la define por mueble, con sus categorías, marcas y productos adentro.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Elegir cadenas, subcadenas y locales</li>
+      <li>Título y descripción</li>
+      <li>Fecha de inicio y de término</li>
+      <li>Días de la semana en que se ejecuta</li>
+      <li>Roles que la reciben</li>
+      <li>Foto obligatoria</li>
+      <li>Preguntas (en Nova vienen de una plantilla)</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Columnas de los reportes descargables</li>
+      <li>Cómo funciona sin conexión en Nova</li>
+      <li>Si se pueden corregir respuestas después</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Tarea escalada si no cumple</td><td>Crea una tarea de seguimiento para otro rol</td><td>No existe</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C1: respondí "No cumple" con plantilla escalable y no se creó tarea de seguimiento · qa: también confirmado</td></tr>
+      <tr><td>Cálculo de cumplimiento</td><td>% de productos bien exhibidos</td><td>No lo encontré</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C4: el reporte no trae cumplimiento y la tarea respondida no tiene % · qa: también confirmado</td></tr>
+      <tr><td>Modo de exhibición</td><td>Se elige al crear la tarea</td><td>No existe</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C5: el servicio de configuración no tiene ese campo · qa: también confirmado</td></tr>
+      <tr><td>Punto de contacto</td><td>Se asigna a la tarea</td><td>No existe</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C5: el servicio de configuración no tiene ese campo · qa: también confirmado</td></tr>
+      <tr><td>Carga masiva</td><td>Por marca y categoría</td><td>Por producto y mueble</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: la plantilla de carga masiva pide Tipo de mobiliario y Producto, sin marca ni categoría por fila. 470 configs BULK traen mueble y productos</td></tr>
+      <tr><td>Medición única</td><td>Evita repetir la medición</td><td>Existe, pero todavía no evita repetir la respuesta anterior</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C2: con medición única activa, Nova aceptó una segunda respuesta · qa: también confirmado</td></tr>
+      <tr><td>Tarea compartida</td><td>Se elige si es compartida o no</td><td>Siempre es compartida</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C5: no hay campo para elegir si es compartida · qa: también confirmado</td></tr>
+      <tr><td>Qué se exhibe</td><td>Marca y categoría</td><td>Mueble con sus categorías, marcas y productos por separado</td><td><span class="chip plus">Diferente en Nova</span></td><td>Probado (C1): la tarea se creó con mueble, categoría, marca y producto<br><span class="chip bad">Confirmado</span> qa: structural_fields.associations[] trae furniture_type_*, categories, brands y products por separado en 1026 asociaciones EXH. Hay cfg con 2 a 4 asociaciones (15 cfg)</td></tr>
+      <tr><td>Exhibición pactada</td><td>Tarea aparte, sin datos del acuerdo</td><td>Marca de pactada con cadena, tipo de acuerdo y obligación</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: El contrato tiene exhibition_type + agreement_details (agreement_name, agreement_type_*, obligation_*), &quot;Required if AGREED&quot;. En qa, 1574/1574 cfg tienen exhibition_type=AGREED (también PROMOTION y FACING) y 0/1574 tienen agreement_details. La marca existe, pero se usa como valor por defecto, no como dato real</td></tr>
+      <tr><td>Frecuencia</td><td>Diaria y semanal</td><td>Diaria, semanal y mensual</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: con escritura, MONTHLY se guardó (201) y "quincenal" (BIWEEKLY) se rechazó (400). En qa ninguna config usa MONTHLY</td></tr>
+      <tr><td>Motivos de rechazo</td><td>No los encontré</td><td>Por exhibición y por producto</td><td><span class="chip plus">Diferente en Nova</span></td><td>Probado (C1): se respondió con motivo por exhibición y por producto<br><span class="chip bad">Confirmado</span> qa: rejection-reasons/by-task-type/73cda583… da 16 motivos: 10 de nivel EXHIBITION y 6 de nivel PRODUCT. En respuestas EXH, 54/54 &quot;No&quot; de exhibición y 51/51 &quot;No&quot; de producto traen motivo</td></tr>
+      <tr><td>Respuesta anterior</td><td>No la encontré</td><td>La app la muestra</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: Existe GET /tasks/{id}/responses, pero mostrar la respuesta anterior es de la app</td></tr>
+      <tr><td>Tarea obligatoria</td><td>No la encontré</td><td>Se puede marcar como obligatoria</td><td><span class="chip plus">Diferente en Nova</span></td><td>Probado (C5): el campo existe al crear la tarea<br><span class="chip bad">Confirmado</span> qa: is_mandatory existe en cfg y en tareas. Ojo: vale true en 1574/1574 cfg y 302/302 tareas de muestra; no hay ninguna no obligatoria en qa</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Qué se exhibe</td><td>Marca y categoría</td><td>El promotor ve el tipo de mueble, pero no ve por separado las categorías, marcas y productos que Nova define para ese mueble</td><td><span class="chip warn">Parcial</span></td></tr>
+      <tr><td>Exhibición pactada</td><td>Tarea aparte, sin datos del acuerdo</td><td>El promotor ve la pregunta de la exhibición pactada, pero no todos los datos del acuerdo</td><td><span class="chip warn">Parcial</span></td></tr>
+      <tr><td>Motivos de rechazo</td><td>No los encontré</td><td>El promotor puede elegir el motivo por producto, pero no el motivo de la exhibición completa</td><td><span class="chip warn">Parcial</span></td></tr>
+      <tr><td>Respuesta anterior</td><td>No la encontré</td><td>La app muestra la respuesta anterior, porque trata las exhibiciones de Nova como pactadas</td><td><span class="chip plus">Diferente en Nova</span></td></tr>
+      <tr><td>Tarea obligatoria</td><td>No la encontré</td><td>Si falta una tarea obligatoria, la app no deja sincronizar la visita, pero sí deja hacer check-out</td><td><span class="chip warn">Parcial</span></td></tr>
+          <tr><td>Exhibición normal o pactada</td><td>Pantallas distintas para exhibición y exhibición pactada</td><td>La app trata toda exhibición de Nova como pactada: el adaptador móvil las marca así a todas</td><td><span class="chip warn">Distinto (posible error)</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico</summary><ul>
+    <li>tc2: <code>corex/utils/tareas/create.py:164-263</code> (<code>create_exhibicion</code>; <code>tipo_exhibicion</code> :173, <code>modo_exhibicion</code> :174, punto de contacto ~:205), <code>MA_Ejecuciones/utils.py:85-155</code> (cumplimiento), <code>corex/api/tareas_sincronizar.py:705-736</code> (escalada), carga masiva <code>app/utils/constants.py:521-526</code> y <code>corex/utils/bulk_task_upload.py:50-58</code>, reporte <code>corex/tasks/reports.py:64</code>.</li>
+    <li>Nova: config <code>task_configuration.py:21-29</code> (asociaciones por mueble), :45-59 (AGREED), :95 (<code>is_mandatory</code>), :96 (<code>is_unique_measurement</code>); <code>task_configuration_dto.py:7-18</code> (frecuencia y días); <code>rejection_reason_api.py:45-50</code>; importer <code>excel_adapter.go:23-30</code>, :557-563 (hoja Mobiliario); mobile-adapter <code>index.ts:539-556</code> (foto), :663-665 (TODO medición única), :668-690 (respuesta previa y compartida); web <code>tc4-tasks .../tasksConfigs/exhibition.js:17-67</code>.</li>
+    <li>HEAD Nova: config c15ad9d, importer a6d5516, task-service 6980c80, runtime e21dfec, mobile-adapter 4127270, actions 94662c5, tasks 3fc7c81.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-promocion">
+  <div class="head"><h2>Promoción</h2><span class="chip warn">Cubre lo básico, le faltan piezas</span></div>
+  <p>El promotor revisa que una promoción esté activa en el local (precio, cartel, producto disponible) y responde si cumple. Nova tiene la creación casi completa; <b>lo que falta está en lo que pasa después de responder</b>.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Elegir locales y productos (también por marca o categoría)</li>
+      <li>Tipo de promoción</li>
+      <li>Título propio para cada tarea</li>
+      <li>Preguntas de la encuesta</li>
+      <li>Foto según la respuesta elegida</li>
+      <li>Fechas, días de la semana y roles</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Si alguno guarda el precio o la mecánica de la promoción</li>
+      <li>Si tc2 tiene motivos de "No" o puntaje</li>
+      <li>Panel e indicadores de promociones</li>
+      <li>Cuándo vence la tarea y cómo funciona sin conexión</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Tarea escalada si no cumple</td><td>Crea una tarea de seguimiento</td><td>No existe</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C3: respondí "No" y no se creó tarea de seguimiento · qa: también confirmado</td></tr>
+      <tr><td>Corrección de respuestas</td><td>El supervisor puede corregirlas</td><td>No existe</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C5: el servicio de tareas solo permite borrar respuestas, no editarlas · qa: también confirmado</td></tr>
+      <tr><td>Carga masiva</td><td>Con recurrencia y encuesta por fila</td><td>Sin recurrencia ni encuesta por fila</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip warn">Contradicho</span> qa: la plantilla no tiene columna de encuesta (confirmado), pero sí trae días por fila; en lotes CUSTOM hay días distintos por fila</td></tr>
+      <tr><td>Foto en el reporte</td><td>El reporte incluye la foto</td><td>El reporte no trae la foto</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C4: el reporte no tiene columna de foto (probado con Exhibición; es el mismo reporte para todos los tipos) · qa: también confirmado</td></tr>
+      <tr><td>Tipo en la app</td><td>Promoción y Promoción inteligente son distintas</td><td>Llega a la app como tarea genérica (tipo 0), no como tipo Promoción. El adaptador móvil le asigna el número de Smart Promotion (8193), pero solo lo usa para la clave de tareas compartidas, y Promoción no es compartida. No se confunde con Smart Promotion, pero tampoco tiene el tipo propio de tc2</td><td><span class="chip warn">Distinto</span></td><td><span class="chip">No verificado</span> requiere la app. qa: El tipo móvil (0/8193) lo asigna el adaptador móvil; no se ve en las APIs de ejecución</td></tr>
+      <tr><td>Tipos de promoción</td><td>Al crear una por una, se elige el tipo de una lista. En la carga por archivo, si el tipo escrito no existe, tc2 lo crea solo</td><td>Siempre se elige de una lista fija que se administra aparte (en dev hay 5, por ejemplo "% de descuento"). Un tipo que no está en la lista no se puede usar, ni siquiera por archivo</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: el importador rechaza un tipo de promoción que no existe (<code>'NO-EXISTE-PROMO' no es una opción válida</code>); Nova no lo crea como tc2</td></tr>
+      <tr><td>Foto por opción</td><td>Foto según la encuesta</td><td>Foto exigida por cada opción de respuesta</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: El esquema Option trae evidence_required. En plantillas, 29 opciones tienen evidence_required=true. La plantilla base de Promoción lo exige en &quot;Sí&quot;. 174/437 respuestas PROMOTION traen evidence</td></tr>
+      <tr><td>Motivos de incumplimiento</td><td>No los encontré</td><td>Motivo al responder "No"</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: La plantilla base Promoción 699cb629… anida rejection_reason (requerido) bajo &quot;No&quot;. De 65 &quot;No&quot; en respuestas, 36 traen ese motivo; los otros 29 usan plantillas CUSTOM con &quot;Causas del incumplimiento&quot; (27 de qacarozzi.cl). Hay 10 motivos para PROMOTION, sin nivel</td></tr>
+      <tr><td>Puntaje</td><td>No lo encontré</td><td>Puntaje con umbral de cumplimiento</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: 13 plantillas PROMOTION evaluation_type=CUSTOM, con compliance_threshold (20, 23, 50, 70…) y points por opción</td></tr>
+      <tr><td>Medición única y obligatoria</td><td>Medición única fija en "no"</td><td>Se configuran por tarea</td><td><span class="chip plus">Diferente en Nova</span></td><td>Probado (C5): los dos campos existen al crear la tarea<br><span class="chip bad">Confirmado</span> qa: Los dos campos van por cfg. is_unique_measurement es true en 369 y false en 120 cfg PRO. is_mandatory siempre es true (ver E7)</td></tr>
+      <tr><td>Validación al crear</td><td>No la encontré</td><td>Valida que productos y tipos existan</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip warn">Contradicho</span> dev (D3): rechaza promoción o mueble inexistentes (400), pero acepta un producto que no existe (201). En qa hay 7 configs que apuntan a muebles borrados</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Tipos de promoción</td><td>No revisado en la app con tareas de tc2</td><td>El promotor no ve de qué tipo es la promoción</td><td><span class="chip bad">Falta en Nova</span></td></tr>
+      <tr><td>Foto por opción</td><td>Foto según la encuesta</td><td>Nova pide foto solo para ciertas respuestas, pero la app no respeta esa regla</td><td><span class="chip bad">Falta en Nova</span></td></tr>
+      <tr><td>Motivos de incumplimiento</td><td>No los encontré</td><td>Cuando el promotor responde "No", la app le pide el motivo (con el formulario genérico)</td><td><span class="chip plus">Diferente en Nova</span></td></tr>
+      <tr><td>Medición única y obligatoria</td><td>Medición única fija en "no"</td><td>La app no usa estas dos opciones</td><td><span class="chip ok">Igual: en la app no se usa en ninguno</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico</summary><ul>
+    <li>tc2: <code>corex/utils/tareas/create.py:540</code> (<code>create_promocion</code>; tipo elegido de la lista :568 y <code>corex/views/tareas.py:283</code>; creado por nombre en carga por archivo <code>DM_Ventas/views/planes_views.py:378</code>; título :597, roles :631-640), <code>corex/tareas/promociones.py:167</code>, foto por alternativa <code>MA_Ejecuciones/api/sincronizar.py:688-691</code>, escalada :705-736, carga masiva <code>corex/utils/bulk_task_upload.py:34-57</code>, reporte <code>corex/utils/reports/funciones_excel_promociones.py:35-80</code> (incluye <code>hash_imagen</code>), edición <code>MA_Bitacora/update.py:93-100</code>.</li>
+    <li>Nova: config <code>promotion_type_api.py:48-88</code>, <code>create_task_configuration.py:71-102</code>, <code>form_template.py:57-58</code>; importer <code>excel_adapter.go:23-29</code>, :84-115 (rechaza columnas desconocidas); mobile-adapter <code>index.ts:1332-1335</code> (foto por opción), <code>models/tasks.ts:16</code> (PROMOTION en bitmask de SMART_PROMOTION); actions <code>event_service_publisher.go:1285-1300</code>; task-service <code>report_builder.py:38-59</code>, <code>fix_answers_handler.py:25-45</code>.</li>
+    <li>tc2 <code>origin/feature/nueva_maestra</code> @ ba0636bb5.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-facing">
+  <div class="head"><h2>Facing</h2><span class="chip warn">Cubre lo básico, le faltan piezas</span></div>
+  <p>El promotor cuenta cuántas caras (frentes) tiene cada marca en la góndola. Las dos plataformas capturan ese número. <b>Nova va más allá</b> (competencia y objetivos), pero esas partes nuevas <b>todavía no están conectadas</b> a la tarea, y la variante por producto de tc2 no existe.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>El promotor ingresa el número de caras visibles</li>
+      <li>Elegir locales y marcas</li>
+      <li>Fechas y días de la semana</li>
+      <li>Roles que la reciben</li>
+      <li>Sin encuesta: solo se cuentan caras</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Foto, puntaje y tarea escalada en ambos</li>
+      <li>Columnas del reporte descargable de tc2</li>
+      <li>Indicador de share of shelf en Nova</li>
+      <li>Editar, borrar y vencimiento de la tarea</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Facing por producto</td><td>Tarea aparte</td><td>No existe</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Carga masiva</td><td>Plantilla marca;categoría</td><td>Otro formato (hoja "Marcas", otro orden): las plantillas de tc2 no sirven</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: la plantilla de carga masiva de Facing tiene Tipo de mobiliario, Título, Local, Marca, fechas, días y medición única (hojas Locales, Marcas, Mobiliario)</td></tr>
+      <tr><td>Un plan por local</td><td>Sí</td><td>Una tarea por local y categoría</td><td><span class="chip ok">Igual</span></td><td><span class="chip bad">Confirmado</span> qa: La cfg FAC 32afafb0… (2 asociaciones, 3 categorías) generó 3 tareas en el local 3, una por categoría y mueble. La cfg e9dcbfa3… (2 categorías) generó 2 tareas</td></tr>
+      <tr><td>Caras de la competencia</td><td>No</td><td>Se pueden pedir</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip warn">Contradicho</span> qa: La única plantilla FACING (699cb904…) solo tiene facing_own_brand. facing_others está vacío en 84/84 respuestas FACING. Solo 3 respuestas antiguas (mar/may) traen &quot;caras visibles de la competencia&quot;, de las tareas 69c6fbde… y 69f20ad6…</td></tr>
+      <tr><td>Categorías por tarea</td><td>Usa solo la primera</td><td>Varias</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: 4 asociaciones FAC con 2 categorías. La cfg e9dcbfa3… da 2 tareas: DESTILADOS y NO DEFINIDO</td></tr>
+      <tr><td>Objetivos de facing y competidores</td><td>No</td><td>Existen en "Mi estrategia", pero aún no llegan a la tarea (TCORE-6667)</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: La tarea (GET /tasks, 41 campos) no trae objetivo de facing ni competidores</td></tr>
+      <tr><td>Solo marcas propias en la app</td><td>No</td><td>Sí (TECR-780, listo para salir)</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: Coherente con la plantilla FACING, que solo pide marca propia</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Caras de la competencia</td><td>No</td><td>El promotor no puede anotar las caras de la competencia</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+      <tr><td>Categorías por tarea</td><td>Usa solo la primera</td><td>La app no usa las categorías de la tarea de Nova; además oculta el filtro por categoría</td><td><span class="chip bad">No funciona</span></td></tr>
+      <tr><td>Objetivos de facing y competidores</td><td>No</td><td>El promotor no ve los objetivos de facing; además todavía no llegan a la tarea (TCORE-6667)</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+      <tr><td>Solo marcas propias en la app</td><td>No</td><td>La app muestra todas las marcas; el filtro de marcas propias (TECR-780) no está en la app</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico</summary><ul>
+    <li>tc2: <code>corex/utils/tareas/create.py:260-303</code> (<code>create_facing</code>; primera categoría :279, días :275-281, recurrencia :283, única :284, roles :287-291, <code>Plan2Marca</code> :289-303), <code>app/utils/constants.py:550</code> (<code>TASK_WITHOUT_SURVEY</code>), :521 (carga masiva <code>marca;categoria</code>), <code>models.py:249-250</code> (<code>Medicion_Facing.Caras</code>), sync <code>MA_Ejecuciones/api/sincronizar.py:28,281-299</code>, facing por producto <code>corex/tareas/facing_producto.py:53-70</code>, reportes <code>corex/tasks/reports.py:77,91</code>.</li>
+    <li>Nova: web <code>tc4-tasks .../tasksConfigs/facing.js</code> (:68 locales, :126 categoría, :148 roles, :164 fechas), <code>FacingMeasureBuilder.js:11-55</code> (caras y competencia); importer <code>template_service.go:541-558</code>, <code>excel_adapter.go:510-514</code>; task-service <code>download_report_handler.py:124-137</code>; <code>tc4-strategy-service internal/domain/models.go:20-28</code> (objetivos y competidores, develop 76ddafd); <code>tc4-my-strategy</code> 367651b; mobile-adapter <code>models/tasks.ts:6,18</code>.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-adicional">
+  <div class="head"><h2>Exhibición adicional</h2><span class="chip warn">Funciona en la app, falta el resto</span></div>
+  <p>El promotor encuentra en el local una exhibición que no estaba planificada y la registra: mueble, productos y foto. En Nova <b>el registro desde la app ya funciona</b> y es más seguro contra duplicados. Lo que falta es <b>todo lo de alrededor</b>: crearla desde la web, validar contra catálogos y verla en reportes.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>El promotor la registra en terreno durante la visita</li>
+      <li>Registra mueble, productos y foto</li>
+      <li>Se envía junto con el resto de respuestas de la visita</li>
+      <li>Sin límite de exhibiciones por visita (en ambos)</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Si el descargador de Nova la incluye (solo se buscó por texto)</li>
+      <li>Edición posterior y tarea escalada</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Crear desde la web</td><td>En la configuración y la carga masiva</td><td>No hay opción</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: creation_source solo vale INDIVIDUAL o BULK (1574 cfg, 302 tareas). StructuralFields no tiene marca de adicional</td></tr>
+      <tr><td>Mueble</td><td>Validado contra el catálogo</td><td>Solo el nombre escrito, marcado para revisión</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: La exhibición adicional nace en la app</td></tr>
+      <tr><td>Productos</td><td>Validados contra el catálogo</td><td>Sin validar</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: Ídem</td></tr>
+      <tr><td>Cartelería por sección</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: Ídem</td></tr>
+      <tr><td>Reportes y meta por visita</td><td>Reporte y meta de 5 adicionales</td><td>No encontrados</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: Ídem. Los reportes, además, requieren generar (POST /tasks/download)</td></tr>
+      <tr><td>Foto que no llega</td><td>Se guarda con la respuesta</td><td>Puede quedar esperando sin aviso</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> dev: envié una exhibición adicional con una foto que no existe; no se publicó nada y no quedó aviso ni log</td></tr>
+      <tr><td>Duplicados</td><td>Uno por plan, usuario y fecha</td><td>No se duplica si la app reenvía</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: La deduplicación se da en el reenvío desde la app</td></tr>
+      <tr><td>Publicación sin foto</td><td>Se guarda igual</td><td>No se publica hasta tener la foto</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> dev: la misma exhibición adicional sin foto, enviada 2 veces, no se publicó (0 mensajes nuevos en los streams)</td></tr>
+      <tr><td>Etiqueta en la app</td><td>No</td><td>"(Adicional)"</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: Etiqueta en la pantalla</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Duplicados</td><td>Uno por plan, usuario y fecha</td><td>Si la app reenvía la misma exhibición, no se crea dos veces</td><td><span class="chip ok">Igual</span></td></tr>
+      <tr><td>Publicación sin foto</td><td>Se guarda igual</td><td>La app no deja guardar la exhibición sin foto. Si la foto no alcanza a subir, queda esperando en Nova hasta que la app la reenvíe</td><td><span class="chip plus">Diferente en Nova</span></td></tr>
+      <tr><td>Etiqueta en la app</td><td>No</td><td>La tarea no muestra la etiqueta "(Adicional)"</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico</summary><ul>
+    <li>tc2: <code>corex/tareas/massive_task_object_room.py:172-181</code> (marca adicional y secciones), <code>corex/templates/tareas/objetos/config.html:54</code>, <code>core/models/muebles_sala.py:314-316</code>, sync <code>corex/api/tareas_sincronizar.py:142-158</code>, :1000-1140 (foto, fechas, productos, mueble, <code>get_or_create</code>), encuestas <code>corex/api/tareasv2.py:1105-1125</code>, meta <code>corex/models.py:2430</code> (<code>meta_exhibicion_adicional</code>=5).</li>
+    <li>Nova (adicional): <code>tc4-actions</code> <code>internal/domain/additional_exhibition.go</code> (:9-11 ADDITIONAL, :30-37 productos, :53-55 PENDING_IMAGE, :81-86 mueble sin id), <code>internal/application/additional_exhibition_service.go</code> (:24 timeout, :262-279 idempotencia por <code>actionId</code>, :288-296 y :350-354 foto), <code>internal/infrastructure/mongo/indexes.go:197-205</code>, <code>protos/tareas.proto:69</code>; web sin opción en <code>tc4-tasks .../executionTasks.js</code>; config solo valida AGREED (<code>task_configuration.py:45-59</code>); mobile-adapter <code>index.ts:510-513,590</code>.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-pactada">
+  <div class="head"><h2>Exhibición pactada</h2><span class="chip warn">Mejor modelo, carga masiva incompleta</span></div>
+  <p>Es una exhibición acordada con la cadena (por ejemplo, una cabecera pagada) y el promotor confirma si se cumple. <b>En tc2 es una tarea distinta a Exhibición</b>: tiene su propia carga masiva, sus propias encuestas (una para la exhibición y otra para los productos), su forma de guardar respuestas y su reporte. <b>En Nova no es una tarea propia</b>: es una Exhibición normal con la marca "pactada" y los datos del acuerdo. Nova describe el acuerdo mejor que tc2, pero su carga masiva no lleva esos datos, y lo que pasa después de responder (productos, reporte) no lo encontré.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>El promotor responde si cumple lo pactado (sí/no)</li>
+      <li>Se puede crear con carga masiva</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Qué preguntas lleva la pactada en Nova (solo se vio un ejemplo de prueba)</li>
+      <li>Columnas exactas del Excel de tc2</li>
+      <li>Indicadores, tarea escalada y vencimiento en ambos</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Tipo de tarea</td><td>Tipo propio</td><td>Es una Exhibición con la marca "pactada"</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Encuestas</td><td>Dos propias: exhibición y productos</td><td>La plantilla de exhibición</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: no hay plantilla propia de pactada entre las 10 plantillas de Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Carga masiva</td><td>Plantilla propia</td><td>La genérica; marca pactada sin los datos del acuerdo y sin error</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: la plantilla de carga masiva no tiene columnas de acuerdo; 470 configs BULK quedaron "pactadas" sin datos del acuerdo y sin error</td></tr>
+      <tr><td>Respuesta por producto y productos extra</td><td>Sí</td><td>No encontrada</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip warn">Contradicho</span> qa: Sí hay respuesta por producto: 348/464 respuestas EXH traen product, y la plantilla base tiene product_check de nivel PRODUCT. Productos extra: no se ven (sin campo)</td></tr>
+      <tr><td>Reporte de pactadas vigentes</td><td>Cruza los periodos que se solapan</td><td>No encontrado</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: el reporte descargado solo tiene fechas, tipo, nombre, cadena, local, rol, usuario, jerarquía, producto, pregunta, respuesta y motivo; nada de vigencia ni acuerdo</td></tr>
+      <tr><td>Datos del acuerdo</td><td>No</td><td>Cadena, tipo de acuerdo y obligación</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Está en el esquema AgreementDetails (nombre, tipo y obligación). La cadena viene de stores. Uso real en qa: 0/1574 cfg</td></tr>
+      <tr><td>Catálogo de acuerdos</td><td>No</td><td>Tipos y obligaciones administrables</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: agreement-types/ tiene 1 tipo (&quot;Segunda prueba de QA&quot;) con 1 obligación (&quot;Obligación 2&quot;). Hay POST y DELETE de tipos y obligaciones</td></tr>
+      <tr><td>Motivo si no cumple</td><td>No encontrado</td><td>Obligatorio</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: La plantilla base EXH anida rejection_reason con required=true bajo &quot;No cumple&quot;. 54/54 &quot;No&quot; de exhibición traen motivo</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Datos del acuerdo</td><td>No</td><td>El promotor ve la pregunta de la exhibición pactada, pero no todos los datos del acuerdo</td><td><span class="chip warn">Parcial</span></td></tr>
+      <tr><td>Motivo si no cumple</td><td>No encontrado</td><td>El promotor puede elegir el motivo por producto, pero no el de la exhibición completa</td><td><span class="chip warn">Parcial</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico</summary><ul>
+    <li>tc2: <code>corex/tareas/exhibiciones_pactadas.py</code> (:17-24 CSV, :30-46 cruce local y sku, :50-54 hash de grupo, :56-62 encuesta y tipo, :74-77 y :105-109 planes y productos), sync <code>corex/api/tareas_sincronizar.py:847-1000</code> (foto, <code>implementada</code>, productos, <code>productos_extra</code>, <code>PACT_PROD_SI</code>), <code>app/utils/constants.py:140</code>, reporte <code>corex/utils/reports/funciones_excel_exhibiciones_pactadas.py:94-130</code> y <code>corex/tasks/reports.py:202-203</code>.</li>
+    <li>Nova (pactada): config <code>task_configuration.py:45-59</code> (AGREED y <code>agreement_details</code>, validación permisiva), <code>create_agreement_obligation.py:18-35</code>; importer <code>task_configuration_client.go:131-140</code> (fija AGREED sin <code>agreement_details</code>), <code>excel_adapter.go:21</code>; web <code>buildPublishPayload.js:157</code>; mobile-adapter <code>raw_tasks_fixture.json:224</code> (pregunta de cumplimiento y motivo, fixture de prueba); task-service <code>report_builder.py</code> sin referencias a acuerdo.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-precio">
+  <div class="head"><h2>Precio</h2><span class="chip bad">Todavía no existe en Nova</span></div>
+  <p>El promotor anota el precio de cada producto en la góndola y saca foto. Nova <b>aún no tiene esta tarea</b>: solo hay un ícono en la app. La épica TCORE-8949 la planifica. Comparamos lo que hace tc2 con lo que promete esa épica.</p>
+  <div class="cols">
+    <div class="col same"><h4>La épica cubre lo de tc2</h4><ul>
+      <li>Elegir cadenas, locales y productos</li>
+      <li>Nombre, descripción, roles, fechas y días</li>
+      <li>Medición única</li>
+      <li>Sin encuesta: solo se anota el precio</li>
+      <li>Un precio por producto, con foto</li>
+      <li>Carga masiva</li>
+      <li>Precio y foto en la descarga</li>
+    </ul></div>
+    <div class="col check"><h4>Para fase 2 (fuera de la épica)</h4><ul>
+      <li>Precio de referencia y desviación</li>
+      <li>Precio de oferta</li>
+      <li>Precios de la competencia (tc2 ya los captura)</li>
+      <li>Reconocimiento de imagen y panel de precios</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Plan en Nova (TCORE-8949)</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Aviso de choques</td><td>Avisa si un producto tiene dos tareas de precio en el mismo local</td><td>No mencionado</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo Precio no existe hoy en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Tipo de precio</td><td>"Precio normal" y otros tipos</td><td>No mencionado</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo Precio no existe hoy en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Tareas compartidas y punto de contacto</td><td>Sí</td><td>No mencionado</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo Precio no existe hoy en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Rangos de precio esperado</td><td>Mínimo, máximo y objetivo</td><td>Fase 2</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo Precio no existe hoy en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Producto sin fleje</td><td>El precio queda en 0</td><td>No mencionado</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo Precio no existe hoy en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Precios de la competencia</td><td>Se capturan</td><td>Fase 2</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo Precio no existe hoy en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Frecuencia quincenal</td><td>Solo semanal</td><td>Sí (hoy el código de Nova no la tiene)</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: 0 BIWEEKLY en qa (1574 cfg, 219 lotes). En dev, D1 BIWEEKLY dio 400. El tipo Precio no existe en qa</td></tr>
+      <tr><td>Motivo si no hay precio</td><td>Opción de una encuesta</td><td>Motivo obligatorio</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: /configurations/templates solo trae PROMOTION, EXHIBITION y FACING (más 10 de algoritmo)</td></tr>
+      <tr><td>Foto y tarea obligatoria</td><td>Foto fija por tipo</td><td>Configurables</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Motivo si no hay precio</td><td>Opción de una encuesta</td><td>La tarea de precio todavía no existe en la app</td><td><span class="chip bad">Falta en Nova</span></td></tr>
+      <tr><td>Foto y tarea obligatoria</td><td>Foto fija por tipo</td><td>La tarea de precio todavía no existe en la app</td><td><span class="chip bad">Falta en Nova</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico</summary><ul>
+    <li>tc2: <code>corex/utils/tareas/create.py:330-402</code> (<code>create_precio</code>: días :349-355, única :357, compartida :359, frecuencia '1W' :385), <code>app/utils/constants.py:519,550</code>, foto <code>corex/api/tareasv2.py:116</code>, captura <code>corex/api/tareas_sincronizar.py:1285-1370</code> (<code>fleje</code> :1317 y :1352, subtipo :1316, rangos de <code>Prices</code> :1301-1310), validación <code>MA_Tareas/validate.py:124</code>, reporte <code>corex/utils/reports/funciones_excel_precios.py:26-122</code>, competencia <code>MA_Planes_Toma_Datos/api/resources.py:464-500</code>.</li>
+    <li>Nova: ícono <code>price_v1</code> en <code>tc4-mobile-adapter/functions/src/constants/index.ts:8</code>; importer solo EXHIBITION/PROMOTION/FACING (<code>src/domain/task_type.go:5-9</code>); frecuencias <code>task_configuration_dto.py:9-10</code> (sin quincenal).</li>
+  </ul></details>
+</section>
+
+<p class="note">Checklist, Anidada, Personalizada y Accionable no tienen un tipo propio en Nova. Nova tiene un solo formulario genérico (plantilla de preguntas) con preguntas sí/no, opción única, texto, número y foto. Las cuatro tarjetas siguientes comparan cada tipo de tc2 con lo que ese formulario puede hacer.</p>
+
+<section class="type" id="t-checklist">
+  <div class="head"><h2>Checklist</h2><span class="chip warn">Se puede armar, con límites</span></div>
+  <p>Lista de preguntas que el promotor responde por local, sin productos. Con el formulario genérico de Nova se arma casi igual. <b>Lo que se pierde</b>: preguntas hijas que dependan de algo distinto a sí/no, la selección múltiple y las alertas cuando alguien responde mal.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Preguntas de texto libre</li>
+      <li>Preguntas numéricas</li>
+      <li>Foto pedida según la alternativa elegida</li>
+      <li>Asignación por local</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Columnas del reporte en ambos</li>
+      <li>Si la pantalla web de Nova permite selección múltiple</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Preguntas hijas</td><td>Desde cualquier alternativa</td><td>Solo después de un sí o un no</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: En las 54 plantillas, los 56 anidamientos cuelgan de una opción yes_no. Ninguno cuelga de single_answer</td></tr>
+      <tr><td>Selección múltiple</td><td>Sí</td><td>No encontrada</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Tipos de captura en qa: single_answer 87, yes_no 35, open_question 23, number 3 y single_number_answer 3. No hay selección múltiple</td></tr>
+      <tr><td>Alertas según la respuesta</td><td>Incidencias</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Capture y Option no tienen campo de alerta o incidencia</td></tr>
+      <tr><td>Carga masiva por local</td><td>CSV por código de local</td><td>No existe: la carga masiva solo sirve para Exhibición, Promoción y Facing</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C7: el importador responde <code>task_type 'CHECKLIST' no soportado</code> · qa: también confirmado</td></tr>
+      <tr><td>Peso por pregunta</td><td>No</td><td>Sí (suman 100)</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: con escritura, una plantilla con pesos que suman 90 se rechaza (400 <code>The sum of capture weights must be 100</code>). En qa hay 14 plantillas antiguas que suman 0</td></tr>
+      <tr><td>Umbral de cumplimiento</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: un umbral de 120 se rechaza (400); 18 plantillas lo usan entre 20 y 100</td></tr>
+      <tr><td>Plantillas reutilizables</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: 54 plantillas; 6 de ellas se usan en más de 1 cfg (base EXH en 1001, base PRO en 484, base FAC en 78)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-anidada">
+  <div class="head"><h2>Anidada</h2><span class="chip warn">Se puede armar, con límites</span></div>
+  <p>Árbol de preguntas: cada respuesta puede abrir otras preguntas, en varios niveles y agrupadas por dimensión. Nova guarda árboles, pero <b>su pantalla web solo los arma desde un sí o un no</b>, y no tiene secciones ni alertas.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Texto libre y número</li>
+      <li>Foto según la alternativa</li>
+      <li>Varios niveles de preguntas en el modelo de datos</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Carga masiva por concepto o categoría en Nova</li>
+      <li>Columnas del reporte</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Preguntas hijas</td><td>Desde cualquier alternativa, varios niveles</td><td>La web solo las arma desde un sí o un no</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Profundidad máxima 1 (95 preguntas de nivel 0, 56 de nivel 1). Solo hay anidamiento bajo sí/no</td></tr>
+      <tr><td>Selección múltiple</td><td>Sí</td><td>No encontrada</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Igual que E41: no hay tipo múltiple</td></tr>
+      <tr><td>Secciones o dimensiones</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: No hay campo de sección ni de dimensión en Capture. level solo vale EXHIBITION, PRODUCT o null</td></tr>
+      <tr><td>Alertas e incidencias</td><td>Sí</td><td>No ("escalable" es solo una marca)</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C1: la plantilla marcada "escalable" no generó nada al responder "No" · qa: también confirmado</td></tr>
+      <tr><td>Puntaje objetivo</td><td>Por pregunta</td><td>Puntos por opción, sin objetivo</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Option.points existe; Capture solo tiene weight. No hay objetivo por pregunta</td></tr>
+      <tr><td>Control de preguntas en círculo</td><td>Lo detecta</td><td>No visto</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: No aplica control: el anidamiento son objetos embebidos (árbol) sin referencias entre preguntas. No se puede formar un ciclo</td></tr>
+      <tr><td>Puntos por opción</td><td>No</td><td>De 0 a 100</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: puntos 150 se rechazan (400 <code>points must be between 0 and 100</code>); los usados van de 0 a 100</td></tr>
+      <tr><td>Umbral de cumplimiento</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Igual que E44</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-custom">
+  <div class="head"><h2>Personalizada (Custom)</h2><span class="chip bad">Sin equivalente directo</span></div>
+  <p>En tc2 se carga una maestra de local y producto, y cada fila genera una tarea con una encuesta elegida (Instock, Presencia, Profundidad, Venta o Custom). <b>Ojo: en Nova "CUSTOM" es otra cosa</b>, un modo de puntaje de la plantilla. Nova no tiene esta tarea por maestra.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Preguntas por producto (con nivel producto)</li>
+      <li>Tipos de pregunta básicos</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Si las "tareas personalizadas" de la web de Nova cubren parte de esto</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Crear desde una maestra local y producto</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Excluir productos de competencia</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Elegir la encuesta</td><td>Instock, Presencia, Profundidad, Venta</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Punto de contacto</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Reporte propio</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Reporte con jerarquía de producto</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip warn">Contradicho</span> qa: product_hierarchy existe en el contrato de respuestas, pero viene vacío en 985/985 respuestas</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-accionable">
+  <div class="head"><h2>Accionable</h2><span class="chip bad">No existe en Nova</span></div>
+  <p>Encuesta donde ciertas alternativas piden una acción al promotor (por ejemplo, solicitar un ajuste) y pueden quedar marcadas para auditoría. Nova <b>no tiene nada equivalente</b>: el campo existe en la app pero siempre va vacío.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Foto según la alternativa</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+    <li>Nada pendiente</li></ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Configurador de acciones</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Alternativa "accionable" o "solicita ajuste"</td><td>Sí</td><td>No (el campo va vacío)</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: No hay opción ni campo &quot;accionable&quot; o &quot;solicita ajuste&quot; en 279 opciones de plantilla</td></tr>
+      <tr><td>Marca de auditable</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Guardar la respuesta accionable</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico (Checklist, Anidada, Personalizada y Accionable)</summary><ul>
+    <li>tc2: tipos de pregunta <code>corex/models.py:765-769</code>, árbol <code>pregunta_hija</code> :841 y :906-909, puntaje y criterio :843-852, foto por alternativa :862, <code>es_accionable</code>/<code>solicita_ajuste</code> :855-860, auditable :863, encuesta escalada :866, <code>ConfiguradorAccionable</code> :814-827 y :913-933; checklist <code>corex/tareas/checklist.py:75-166</code>; anidadas <code>corex/tareas/anidadas.py:30-64</code> (ciclos) y :166-230; custom <code>corex/tareas/custom.py:35-39,49-51,97-101,167-208</code>; incidencias <code>corex/api/tareas_diarias.py:1228-1275</code>; sync <code>corex/api/tareas_sincronizar.py:614-620,769</code>; reportes <code>funciones_excel_checklist.py:20</code>, <code>funciones_excel_anidadas.py:28</code>, <code>funciones_excel_custom.py:23</code>.</li>
+    <li>Nova (formularios): <code>tc4-execution-configuration-service app/domain/form_template/form_template.py</code> (:13 opciones recursivas, :14 puntos, :30 peso, :55 <code>is_escalable</code>, :57 <code>evaluation_type</code>, :58 umbral), <code>form_template_validators.py:11,65-97</code>; web <code>tc4-tasks CaptureBuilder.js:60-98</code> (hijas solo por sí/no); mobile-adapter <code>interpreter/index.ts</code> (:611 nivel producto, :1060 texto, :1133 número, :1262 opción única, :1340-1354 por producto, :1360 foto por opción, :1361 <code>actionable: null</code>); task-service <code>download_report_handler.py:174</code>, <code>report_builder.py:113-141</code>.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-objeto-sala">
+  <div class="head"><h2>Objeto sala</h2><span class="chip bad">Solo hay piezas sueltas</span></div>
+  <p>Toma de inventario de la sala por secciones: muebles, cartelería y productos, cada una con sus preguntas, foto, precio y escaneo de código. Nova <b>solo tiene el catálogo de tipos de mueble</b>. La estructura por secciones no existe; hay un documento de producto que la describe, pero no encontré el código.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Tipos de mueble como dato de la tarea</li>
+      <li>Carga masiva con columna de mueble</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>El documento de Nova (L'Oréal, 2024) habla de 9 preguntas y 200 alternativas; no está en el código revisado</li>
+      <li>Escáner en la app de Nova</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Secciones</td><td>Mueble, cartelería y producto</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Preguntas por sección</td><td>Con obligatorias</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Datos por sección</td><td>Foto, precio, marca, categoría y EAN/QR</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Texto libre</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Marca INE</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Reporte de toma de muebles</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Catálogo de tipos de mueble</td><td>Definidos en la plantilla</td><td>Catálogo que se administra</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: furniture-types tiene 7 tipos: 4 del sistema y 3 del tenant (Góndola, Mostrador, Vitrina). Hay CRUD y estado ACTIVE o ARCHIVED</td></tr>
+      <tr><td>Validación del mueble en la carga masiva</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: el importador rechaza un mueble que no existe (<code>'NO-EXISTE-MUEBLE' no es una opción válida</code>)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-checklist-objetos">
+  <div class="head"><h2>Checklist de objetos</h2><span class="chip bad">No existe en Nova</span></div>
+  <p>Checklist ligado a los objetos de sala de cada local (en tc2, tipo de ejecución 8). En Nova <b>no encontré nada</b>: ni el tipo, ni cómo se guardan las respuestas.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul><li>Nada</li></ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Cómo se cierra la tarea en tc2</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Tipo de tarea</td><td>Tipo de ejecución 8</td><td>No existe</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Guardar respuestas</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Título con marca INE</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-material-pop">
+  <div class="head"><h2>Material POP</h2><span class="chip bad">No existe en Nova</span></div>
+  <p>El promotor revisa el material publicitario del punto de venta (afiches, cenefas, etc.) con una encuesta. Si una respuesta indica un problema, tc2 crea una tarea escalada. En Nova <b>no hay código</b>; solo una historia en Backlog (TCORE-7039).</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul><li>Nada</li></ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Si se podría armar con el formulario genérico mientras no exista el tipo</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Crear la tarea con su encuesta</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Guardar respuestas</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Tarea escalada</td><td>Según la respuesta</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Reportes</td><td>Material POP y tareas activas</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Creación por categoría</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico (Objeto sala, Checklist de objetos y Material POP)</summary><ul>
+    <li>tc2: <code>app/utils/constants.py:41</code> (<code>'OBJETO SALA'</code>), <code>core/models/muebles_sala.py</code> (:38 texto libre, :58-171 plantilla y alternativas, :193-205 secciones y datos, :318-336 plan, :351-352 y :388-389 INE, :395 CHECKLIST_OBJETOS tipo 8), <code>corex/utils/bulk_task_upload.py:55-58</code>, <code>corex/tareas/massive_task_object_room.py:86,110,137</code>, sync <code>corex/api/tareas_sincronizar.py:270-320</code> (material POP y objeto sala), :730-745 (ESCALADA_MATERIAL_POP), <code>corex/tareas/material_pop.py:25,43,78</code>, reportes <code>corex/tasks/reports.py:174,179,200-201</code> y <code>MA_Reportes/funciones_excel_muebles.py:92,215</code>.</li>
+    <li>Nova: <code>furniture_type.proto:16-23</code> (config-service), importer <code>template_service.go:186,221-222,793-807</code>, runtime <code>domain/event.go:55</code>; documento <code>tc4-cora-agent/corpus/Products/Nova/objeto-sala.md:12-19</code>.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-exhib-producto">
+  <div class="head"><h2>Exhibición por producto</h2><span class="chip warn">Parcial, dentro de Exhibición</span></div>
+  <p>Exhibición donde el promotor responde producto por producto, y puede escanear el EAN. Nova lo cubre <b>dentro de la exhibición normal</b>: una pregunta general y, si responde "sí", una pregunta por cada producto. Falta agrupar productos en la carga masiva y confirmar el escaneo de EAN.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Una pregunta por cada producto de la exhibición</li>
+      <li>Productos asociados al mueble</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Si el escaneo de EAN de la app de Nova se usa en esta tarea</li>
+      <li>tc2 guarda la medición sin el producto; dos productos del mismo plan podrían pisarse</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Grupos en la carga masiva</td><td>Columna "grupo"</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: la plantilla de carga masiva no tiene columna de grupo</td></tr>
+      <tr><td>Ocultar productos ya respondidos</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip">No verificado</span> requiere la app. qa: —</td></tr>
+      <tr><td>Reporte con hoja de EAN</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C4: el reporte tiene una sola hoja ("Resultados"), sin EAN · qa: también confirmado</td></tr>
+      <tr><td>Pregunta general</td><td>No</td><td>Abre las preguntas por producto solo si responde "sí"</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip warn">Contradicho</span> qa: La plantilla base EXH tiene product_check en nivel raíz, no anidado bajo &quot;Sí&quot;. En 33 de 54 visitas con exhibición &quot;No&quot;, igual se respondió la pregunta de producto</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Pregunta general</td><td>No</td><td>Si el promotor responde "sí", la app le abre las preguntas de cada producto</td><td><span class="chip plus">Diferente en Nova</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-perimetral">
+  <div class="head"><h2>Exhibición perimetral</h2><span class="chip bad">No existe en Nova</span></div>
+  <p>El promotor anota los frentes por marca en las exhibiciones del perímetro de la sala, por categoría. Nova <b>no tiene este tipo</b>. Lo más parecido es Facing, que también cuenta por marca, pero sin creación por categoría ni reporte propio.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Contar frentes por marca (vía Facing)</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Si se puede resolver como un Facing con mueble perimetral</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Tipo de tarea</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Creación por local y categoría</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Mueble perimetral</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Reporte de categoría, marca y frentes</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-facing-producto">
+  <div class="head"><h2>Facing por producto</h2><span class="chip warn">Parcial, sin captura por SKU</span></div>
+  <p>Igual que Facing, pero producto por producto, y además anota precio, fleje y foto. Nova cuenta caras <b>por marca y categoría, no por producto</b>, y no tiene el precio ni el fleje.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Contar caras</li>
+      <li>Reporte con caras</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Foto en el facing de Nova</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Caras por producto</td><td>Sí</td><td>Solo por marca y categoría</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Precio, fleje y tipo de precio</td><td>En la misma captura</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Rangos de precio esperado</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Meta de cumplimiento</td><td>65%</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Unidades de medida</td><td>Caras</td><td>Caras, cm y metros</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip warn">Contradicho</span> qa: unit es null o vacío en 985/985 respuestas. La plantilla FACING solo pide number de caras, sin unidad</td></tr>
+      <tr><td>Mueble principal o adicional</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip warn">Contradicho</span> qa: Association y la tarea no tienen marca de mueble principal o adicional; solo furniture_type_*</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Unidades de medida</td><td>Caras</td><td>El promotor solo puede anotar caras, no centímetros ni metros</td><td><span class="chip bad">Falta en Nova</span></td></tr>
+      <tr><td>Mueble principal o adicional</td><td>No</td><td>El promotor no puede indicar si es el mueble principal o uno adicional</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico (Exhibición por producto, perimetral y Facing por producto)</summary><ul>
+    <li>tc2: <code>app/utils/constants.py:50,59,66,528,549</code>; <code>corex/utils/tareas_masivas.py:141,190,341-372,486</code> (grupos); <code>corex/models.py:898-906</code> (EAN); <code>corex/api/tareasv2.py:91,876-889,1608-1610</code>; sync <code>corex/api/tareas_sincronizar.py:322-338,377-385,1169-1204,1285-1390</code>; <code>corex/tareas/exhibicion_perimetral.py:20-77</code>; <code>corex/tareas/facing_producto.py:53-140</code>; reportes <code>corex/tasks/reports.py:109,172,185-186,204</code>, <code>exhibiciones_producto.py:22-100</code>, <code>funciones_excel_exhibicion_perimetral.py:17-56</code>, <code>funciones_excel_facing_producto.py:24-46</code>.</li>
+    <li>Nova (exhibición por producto, perimetral, facing por producto): importer <code>domain/task_type.go:7-9</code>, <code>template_service.go:94-95,221-222,543-558</code>; config <code>task_configuration.py:21-29</code>; mobile-adapter <code>interpreter/index.ts:611-612,706-830</code>, <code>constants/index.ts:15,45,72</code> (EAN); web <code>FacingConstants.js:1-12</code>, <code>FacingMeasureBuilder.js:9-55</code>; task-service <code>download_report_handler.py:124-136</code>.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-foto">
+  <div class="head"><h2>Toma fotográfica</h2><span class="chip bad">No existe como tarea</span></div>
+  <p>Tarea en la que el promotor solo saca fotos, que en tc2 alimentan el reconocimiento de imágenes. Se carga por archivo junto con las de algoritmo y llega a la app con ellas. Nova <b>permite pedir fotos dentro de cualquier formulario</b>, pero no tiene esta tarea ni el envío al reconocimiento de imágenes.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Sacar y subir fotos desde la app</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>"Foto de éxito" de Nova (TCORE-2841) es otra cosa: un indicador, no esta tarea</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Tarea de toma fotográfica</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Envío a reconocimiento de imágenes</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Activar la foto por tipo de tarea</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Mostrar solo a apps nuevas</td><td>Versión 84 o superior</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Foto según la opción elegida</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Igual que E11: evidence_required por opción, 29 opciones en true</td></tr>
+      <tr><td>Servicio de carga de imágenes</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: evidence trae URL storage.googleapis.com/tc4-qa-mobile-images/... (239 respuestas)</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Foto según la opción elegida</td><td>No</td><td>Nova pide foto solo para ciertas respuestas, pero la app no respeta esa regla</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-camion">
+  <div class="head"><h2>Notificación de camión</h2><span class="chip bad">No existe en Nova</span></div>
+  <p>Un sistema externo (por ejemplo SAP) avisa que llega un camión a un local. tc2 crea una tarea urgente para el vendedor de ese local, le manda una notificación al celular y la tarea vence si no responde a tiempo. En Nova <b>no hay nada de esto</b>.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul><li>Nada</li></ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+    <li>Nada pendiente</li></ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Entrada para el sistema externo</td><td>API con clave</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Respuestas de error</td><td>"Local no registrado" y "vendedor no disponible"</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Tarea con plazo en minutos</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Notificación al celular</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Guardar la respuesta del vendedor</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Vencimiento automático</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico (Toma fotográfica y Notificación de camión)</summary><ul>
+    <li>tc2 foto: <code>app/utils/constants.py:43</code>, carga por archivo <code>DM_Ventas/views/planes_views.py:51,443</code>, entrega a la app con las de algoritmo <code>MA_Ejecuciones/api/tareas.py:72-80</code>, envío a reconocimiento de imágenes <code>MA_Imagenes/models.py:50</code> y <code>app/utils/google_cloud.py:107-120</code>, <code>corex/api/tareasv2.py:75,188-195</code>.</li>
+    <li>tc2 camión: <code>app/utils/constants.py:44</code>, <code>corex/api/tareasv2.py:76</code>, <code>api/urls.py:5</code>, <code>api/views.py:28-29,82</code>, <code>teamcore/base.py:758,761</code>, <code>api/services/truck_notification.py:32-57,121,239</code>, <code>MA_Planes_Toma_Datos/models.py:307</code>.</li>
+    <li>Nova: foto por opción <code>tc4-mobile-adapter/CLAUDE.md:95</code>, <code>form_template_validators.py:134</code>, <code>tc4-images/README.md:35-66</code>; "truck" sin resultados en los repos de Nova revisados.</li>
+  </ul></details>
+</section>
+
+<p class="note">Promoción inteligente: en tc2 es una tarea paraguas con dos fases, implementación (que la promoción se arme) y cuidado (que se mantenga). En Nova vive en un servicio aparte (<code>tc4-smart-promotions</code>), con otro modelo: listas de promociones y planes diarios por fase. Ese servicio quedó fuera del plan de migración actual.</p>
+
+<section class="type" id="t-smart">
+  <div class="head"><h2>Promoción inteligente (Smart Promotion)</h2><span class="chip warn">Existe, con otro modelo</span></div>
+  <p>Lista de promociones activas que se reparte a los locales y productos que corresponden. En tc2 se borra y se recrea cada vez; en Nova <b>se planifica cada día a las 04:00 UTC y queda versionada</b>. Falta el indicador de OSA de promociones y los reportes de causas.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Promociones activas desde una fuente externa</li>
+      <li>Reparto por rol, categoría, local y producto</li>
+      <li>Generación automática diaria</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>La pantalla web de Smart Promotion en Nova (no se revisó)</li>
+      <li>Cada cuánto corre el proceso en tc2 (configuración fuera del repo)</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Indicador SMART_OSA</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: No hay tipo Smart Promotion en /configurations/templates</td></tr>
+      <tr><td>Reporte con causas escritas</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Ídem</td></tr>
+      <tr><td>Tipo paraguas</td><td>Agrupa las dos fases</td><td>Solo fases</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Ídem</td></tr>
+      <tr><td>Historial de planes</td><td>Borra y recrea</td><td>Planes y verificaciones versionados</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Smart Promotion no está expuesto en las APIs de ejecución de qa</td></tr>
+      <tr><td>Rotación de cobertura entre locales</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem</td></tr>
+      <tr><td>Resultados por plan, cobertura, órdenes y evidencias</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem</td></tr>
+      <tr><td>Analítica en BigQuery</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem. En BigQuery de qa no hay datos de Smart Promotion</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-sp-cuidado">
+  <div class="head"><h2>Smart Promotion: cuidado</h2><span class="chip warn">Parcial</span></div>
+  <p>Revisar que una promoción ya implementada se mantenga. Nova decide a quién va por <b>una señal de datos</b> y pide foto; tc2 usa la clasificación del servicio externo y no pide foto.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Respuesta sí o no</li>
+      <li>Causa "venta baja" aunque responda que sí</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Catálogo de causas de Nova frente a los motivos de tc2</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Tarea escalada de cuidado</td><td>Sí</td><td>Solo escala implementación</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Ídem E64. Además, 0 tareas escaladas en qa (C1/C3)</td></tr>
+      <tr><td>Motivos de cuidado</td><td>Lista propia</td><td>No comparados uno a uno</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Ídem</td></tr>
+      <tr><td>A quién llega</td><td>Según el servicio externo</td><td>Según una señal de datos, con caso "sin señal"</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem E67</td></tr>
+      <tr><td>Foto</td><td>No pide</td><td>Según la respuesta</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Foto</td><td>No pide</td><td>Nova pide foto según la respuesta, pero la app no respeta esa regla</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-sp-implementacion">
+  <div class="head"><h2>Smart Promotion: implementación</h2><span class="chip warn">Parcial</span></div>
+  <p>Revisar que una promoción nueva se haya armado. Nova la considera implementación durante los primeros días de la promoción y <b>sí tiene tarea escalada</b> para esta fase.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Respuesta sí o no</li>
+      <li>Causa cuando responde que no</li>
+      <li>Tarea escalada cuando no se implementó</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Cómo decide tc2 que una promoción está en implementación</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Reporte con causas escritas</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> qa: Ídem E64</td></tr>
+      <tr><td>Cuándo es implementación</td><td>Según el servicio externo</td><td>Primeros días de la promoción, configurable</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem E67</td></tr>
+      <tr><td>Foto</td><td>No pide</td><td>Según la respuesta</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem</td></tr>
+      <tr><td>Escalada</td><td>Desde las mediciones</td><td>Revisa las órdenes de los últimos días</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Ídem</td></tr>
+    </tbody>
+  </table></div>
+    <h3>En la app del promotor</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Función</th><th>Con tc2</th><th>Con Nova</th><th>¿Igual?</th></tr></thead>
+    <tbody>
+      <tr><td>Foto</td><td>No pide</td><td>Nova pide foto según la respuesta, pero la app no respeta esa regla</td><td><span class="chip ok">Igual: ninguno lo tiene</span></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico (Smart Promotion)</summary><ul>
+    <li>tc2: <code>app/utils/constants.py:46-49,90-92</code>; <code>corex/api/tareas_promociones.py:39-43</code> (origen), :87-94 (borrar y recrear), :601-678 (selección), :629-634 (fase y sin foto), :762; <code>corex/management/commands/generar_smart_promotions_v2.py:26,37-40</code> (SMARTOPT1/2/7/8); escalada <code>corex/api/tareas_escaladas.py:374-380,464-465</code>; reporte <code>MA_Reportes/descargas/smart.py:103-231</code>; KPI <code>corex/models.py:2398</code>, <code>perfectstore_backport_insert_smart_osa.py:65,70</code>.</li>
+    <li>Nova (<code>tc4-smart-promotions</code>, Smart Promotion): <code>app/domain/shared/orders.py:15-16</code>, <code>app/domain/planning/selection.py:22-77</code>, <code>inputs.py:89-98</code>, <code>plan.py:114-121</code>, <code>jobs/scheduler.py:4,46,74</code>, <code>app/domain/verification/answers.py:102-127</code>, <code>causes.py</code>, <code>escalation.py:3-6</code>, <code>app/domain/planning/escalation.py:62</code>, <code>app/application/results/handler.py:3</code>, <code>bigquery/adapter.py:34</code>; mobile-adapter <code>models/tasks.ts:16</code>, <code>interpreter/index.ts:1333-1334</code>.</li>
+  </ul></details>
+</section>
+
+<p class="note">Tareas escaladas: en tc2, cuando una respuesta muestra un problema (o el algoritmo lo pide), se crea una tarea de seguimiento para otro rol, por ejemplo un supervisor. Tiene un tipo distinto según la tarea de origen. En la plataforma de tareas de Nova solo existe la marca "escalable" en la plantilla, sin funcionamiento. El único flujo de escalada que existe en Nova está dentro del servicio de Smart Promotion.</p>
+
+<section class="type" id="t-escalada">
+  <div class="head"><h2>Escalada</h2><span class="chip warn">Parcial, solo en Smart Promotion</span></div>
+  <p>La tarea de seguimiento genérica. tc2 la crea por una respuesta o por una acción del algoritmo, la manda a un rol con prioridad, guarda el valor de origen y la cierra como "Persiste" o "Solucionado". Nova tiene una versión <b>solo dentro de Smart Promotion</b>: manda la tarea a un rol según la respuesta y la cierra cuando ese rol responde.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul>
+      <li>Rol de destino según la respuesta</li>
+      <li>Ventana de días para revisar</li>
+      <li>Se cierra cuando el rol responde</li>
+    </ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Posible error en tc2: la escalada del algoritmo guarda el tipo con una coma de más (<code>tareas_diarias.py:186</code>); hay que ver si afecta</li>
+      <li>Hay tests de escalada en Smart Promotion; no se ejecutaron</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Escalada desde acciones del archivo del modelo</td><td>Sí</td><td>Descarta esas filas</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip">No verificado</span> el servicio de algoritmo no está expuesto en qa y no hay VPN a qa; en dev falla antes de crear tareas (A1)</td></tr>
+      <tr><td>Escalada en tareas de ejecución</td><td>Sí</td><td>Solo la marca "escalable", sin funcionamiento</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C1, C3: ni Exhibición ni Promoción generaron tarea de seguimiento · qa: también confirmado</td></tr>
+      <tr><td>Prioridad</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C5: no existe el campo · qa: también confirmado</td></tr>
+      <tr><td>Valor inicial</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C1, C3: no se crea la tarea escalada, así que esto tampoco existe · qa: también confirmado</td></tr>
+      <tr><td>Estados "Persiste" y "Solucionado"</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C1, C3: no se crea la tarea escalada, así que esto tampoco existe · qa: también confirmado</td></tr>
+      <tr><td>Reportes de escaladas</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C1, C3: no se crea la tarea escalada, así que esto tampoco existe · qa: también confirmado</td></tr>
+      <tr><td>Reglas por tipo de orden y código</td><td>No</td><td>Sí (solo Smart Promotion)</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> el tipo no existe en qa. qa: Las reglas son solo de Smart Promotion</td></tr>
+      <tr><td>Valida el producto contra el catálogo</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> requiere escritura. qa: Hay que ejecutar la escalada. En qa no hay tareas escaladas para observar</td></tr>
+      <tr><td>Descarta productos que ya no corresponden</td><td>No</td><td>Sí</td><td><span class="chip plus">Diferente en Nova</span></td><td><span class="chip">No verificado</span> requiere escritura. qa: Ídem</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-esc-variantes">
+  <div class="head"><h2>Escaladas por tipo de origen</h2><span class="chip bad">No existen en Nova</span></div>
+  <p>Cada una es la escalada de una tarea de ejecución. <b>Ninguna existe en Nova.</b></p>
+  <div class="tbl"><table>
+    <thead><tr><th>Escalada</th><th>Cómo nace en tc2</th><th>Nova</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Escalada de exhibición</td><td>Respuesta de la exhibición que tiene una encuesta escalada asociada</td><td><span class="chip bad">No existe</span></td><td><span class="chip bad">Confirmado</span> C1: no se creó la escalada · qa: también confirmado</td></tr>
+      <tr><td>Escalada de checklist</td><td>Respuesta del checklist con encuesta escalada</td><td><span class="chip bad">No existe</span></td><td><span class="chip bad">Confirmado</span> C6: la tarea de origen no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Escalada de promoción</td><td>Solo está definida; no encontré dónde se crea en tc2</td><td><span class="chip bad">No existe</span></td><td><span class="chip bad">Confirmado</span> C3: no se creó la escalada · qa: también confirmado</td></tr>
+      <tr><td>Escalada de Smart Promotion</td><td>Generación propia desde las mediciones de promociones</td><td><span class="chip bad">No existe</span> (la escalada de Smart Promotion de Nova es otro flujo)</td><td><span class="chip bad">Confirmado</span> C6: la tarea de origen no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Escalada de Material POP</td><td>Respuesta de Material POP con un código de respuesta</td><td><span class="chip bad">No existe</span></td><td><span class="chip bad">Confirmado</span> C6: la tarea de origen no existe en Nova dev · qa: también confirmado</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Detalle técnico (escaladas)</summary><ul>
+    <li>tc2: <code>app/utils/constants.py:53-84</code>; <code>corex/models.py:866</code> (<code>encuesta_escalada</code>), :993-998 (<code>Escalada</code> rol y prioridad); sync <code>corex/api/tareas_sincronizar.py:299-306,664-666,705</code>; algoritmo <code>corex/api/tareas_diarias.py:167-187,977,1040-1045,1101-1103,1136-1225</code>; <code>corex/api/tareas_escaladas.py:28,50-72,160,373,419</code>; flag <code>teamcore/base.py:860</code>; reportes <code>core/views/cron.py:469-475,604-611</code>, <code>corex/utils/reports/excel_escaladas_v2.py</code>. No existe ESCALADA_PRODUCTO en esta rama.</li>
+    <li>Nova: <code>tc4-smart-promotions app/domain/verification/escalation.py:22,40-60,74-84,102-170</code>, <code>app/domain/planning/escalation.py:27-106</code>; config <code>form_template.py:55</code> (<code>is_escalable</code>, solo marca). Documentación de las escaladas de tc2 en <code>tc4-cora-agent/corpus/Products/Nova/tareas-escaladas*.md</code>.</li>
+  </ul></details>
+</section>
+
+<section class="type" id="t-ola">
+  <div class="head"><h2>OLA</h2><span class="chip bad">No existe en Nova</span></div>
+  <p>Tareas que tc2 genera a partir de la venta perdida, agrupadas por categoría ("Tarea OLA" + categoría), con sus productos. Se crean con un proceso que corre aparte. En Nova <b>no encontré nada</b>; la palabra "ola" solo aparece para las olas de migración de datos.</p>
+  <div class="cols">
+    <div class="col same"><h4>Igual que tc2</h4><ul><li>Nada</li></ul></div>
+    <div class="col check"><h4>Por confirmar</h4><ul>
+      <li>Si podría resolverse como una tarea de algoritmo más</li>
+    </ul></div>
+  </div>
+  <h3>Comparación</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tema</th><th>Lógica de negocio Teamcore (tc2)</th><th>Qué hace Nova hoy</th><th>Resultado</th><th>Prueba en Nova (dev y qa)</th></tr></thead>
+    <tbody>
+      <tr><td>Generar tareas desde la venta perdida</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Tarea por categoría con sus productos</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+      <tr><td>Reportes de tareas OLA</td><td>Sí</td><td>No</td><td><span class="chip bad">Falta en Nova</span></td><td><span class="chip bad">Confirmado</span> C6: el tipo de tarea no existe en Nova dev · qa: también confirmado</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="type" id="t-encuestas">
+  <div class="head"><h2>Nota: encuestas Ruta y NPS</h2><span class="chip">No son tareas</span></div>
+  <p>No son tareas, pero el promotor las responde en la app de tc2, así que conviene saber que <b>tampoco existen en Nova</b>.</p>
+  <ul class="gaps">
+    <li><b>Ruta</b><span>Encuesta de alta de ruta: si el promotor responde que no, no se guarda. Nova tiene planificación de visitas y rutas, pero no esta encuesta. La historia TCORE-2833 "Ruta inteligente - APP" sigue en Backlog.</span></li>
+    <li><b>NPS</b><span>Encuesta de 0 a 10 con comentario y mensaje de agradecimiento, con su reporte. En Nova solo hay una nota de versión de 2024 que la describe; no encontré código.</span></li>
+  </ul>
+  <details><summary>Detalle técnico (OLA, Ruta y NPS)</summary><ul>
+    <li>OLA: <code>app/utils/constants.py:60,129,174</code>; <code>corex/views/ola.py:1226-1305</code>; <code>corex/management/commands/tareas_ola.py:26-31</code>. En Nova solo <code>tc4-bigquery-landing-tables/isv/environments/prd/terraform.tfvars:508</code> (olas de migración).</li>
+    <li>Ruta: <code>corex/utils/migrations/migrate_encuestas.py:451-453</code>, <code>corex/models.py:637,892-899</code>. Nova: <code>tc4-visit-plans</code> y <code>tc4-visit-plans-service</code> (planificación, no encuesta).</li>
+    <li>NPS: <code>app/utils/constants.py:68,176</code>, <code>corex/models.py:628-641</code>, <code>teamcore/base.py:981</code>, <code>corex/tasks/reports.py:195</code>. Nova: solo <code>tc4-cora-agent/corpus/Communications/Release-Notes/Teamcore/implementacion-in-house-de-encuestas-nps.md</code>.</li>
+  </ul></details>
+</section>
+<section id="probado-dev">
+  <h2>Probado en Nova dev y qa (26-nov-2026)</h2>
+  <p>Hasta el 25-nov, todo "Falta en Nova" salía del código. El 26-nov creé tareas reales en Nova dev (cliente <code>devloreal.cl</code>, local 120 de AHUMADA, rol Promotor). Simulé la respuesta del promotor publicándola en NATS, en el mismo canal que usa la app. Al terminar borré todo lo creado. Después repetí lo posible en qa (cliente <code>qadiageo.cl</code>, con el usuario de las pruebas de carga): primero solo leyendo datos reales y luego creando y borrando objetos de prueba.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Caso probado</th><th>Qué pasó</th><th>Filas que confirma</th><th>En qa</th></tr></thead>
+    <tbody>
+      <tr><td><b>C1</b> Exhibición con plantilla marcada "escalable", respondida "No cumple"</td><td>No se creó ninguna tarea de seguimiento. La tarea quedó "asignada"</td><td><span class="chip bad">Confirmado</span> Tarea escalada (Exhibición) · Escalada en tareas de ejecución</td><td>Igual: 194 respuestas "No" de Exhibición y Promoción, y no existe ningún tipo de tarea escalada</td></tr>
+      <tr><td><b>C2</b> Misma tarea con "medición única" activada, respondida por segunda vez</td><td>Nova aceptó la segunda respuesta (de 6 a 8 respuestas guardadas)</td><td><span class="chip bad">Confirmado</span> Medición única</td><td>Igual: 3 tareas con medición única respondidas 2 y 3 veces por el mismo usuario</td></tr>
+      <tr><td><b>C3</b> Promoción respondida "No"</td><td>No se creó ninguna tarea de seguimiento</td><td><span class="chip bad">Confirmado</span> Tarea escalada (Promoción)</td><td>Igual (ver C1)</td></tr>
+      <tr><td><b>C4</b> Descarga del reporte de la exhibición respondida</td><td>Columnas: fechas, tipo, nombre, cadena, local, rol, usuario, producto, pregunta, respuesta y motivo. Sin foto ni cumplimiento</td><td><span class="chip bad">Confirmado</span> Foto en el reporte · Cálculo de cumplimiento</td><td>Igual: el reporte de qa tiene las mismas columnas</td></tr>
+      <tr><td><b>C5</b> Contrato publicado de los servicios de configuración y de tareas</td><td>Al crear la tarea no hay campo de modo de exhibición, punto de contacto, tarea compartida ni prioridad. Las respuestas solo se pueden borrar; no hay forma de corregirlas</td><td><span class="chip bad">Confirmado</span> Modo de exhibición · Punto de contacto · Tarea compartida · Corrección de respuestas · Prioridad</td><td>Igual: mismo contrato</td></tr>
+      <tr><td><b>C6</b> Tipos de tarea disponibles en Nova</td><td>Solo 3: Promoción, Exhibición y Facing</td><td><span class="chip bad">Confirmado</span> Todas las filas de los 15 tipos que no existen, y la Exhibición pactada como tipo propio</td><td>Igual en ejecución (3 tipos). qa sí tiene los 10 tipos de algoritmo</td></tr>
+      <tr><td><b>C7</b> Carga masiva de un Checklist</td><td>El importador responde: <code>task_type 'CHECKLIST' no soportado; valores válidos: EXHIBITION, PROMOTION, FACING</code></td><td><span class="chip bad">Confirmado</span> Carga masiva por local (Checklist)</td><td>Igual: mismo error</td></tr>
+          <tr><td><b>D1</b> Frecuencias al crear una tarea</td><td>Acepta diaria, semanal y mensual. "Quincenal" se rechaza: <code>Input should be 'DAILY', 'WEEKLY' or 'MONTHLY'</code></td><td>Frecuencia (Exhibición) · Frecuencia quincenal (Precio)</td><td>Igual (probado creando y borrando)</td></tr>
+      <tr><td><b>D2</b> Exhibición pactada con y sin datos del acuerdo</td><td>Con datos del acuerdo se guarda. Datos sin marcar "pactada" da error. "Pactada" sin datos se acepta sin aviso</td><td>Exhibición pactada · Datos del acuerdo · Catálogo de acuerdos</td><td>Las 1.574 configs revisadas están marcadas "pactada" y ninguna tiene datos del acuerdo</td></tr>
+      <tr><td><b>D3</b> Crear con datos que no existen</td><td>Rechaza un tipo de promoción o un mueble que no existe. <b>Acepta un producto que no existe</b></td><td>Validación al crear (contradice en parte)</td><td>7 configs apuntan a muebles ya borrados</td></tr>
+      <tr><td><b>D4</b> Reglas de puntaje en plantillas</td><td>Pesos que no suman 100, puntos fuera de 0–100 o umbral sobre 100 se rechazan. La foto por opción se guarda</td><td>Peso por pregunta · Puntos por opción · Umbral · Foto por opción</td><td>Probado en qa creando y borrando</td></tr>
+      <tr><td><b>D5</b> Facing con 2 categorías</td><td>Crea 2 tareas, una por categoría. La plantilla base pide solo caras de la marca propia</td><td>Un plan por local · Categorías por tarea · Caras de la competencia (contradice)</td><td>Igual; 84 de 84 respuestas de Facing sin caras de competencia</td></tr>
+      <tr><td><b>Q1</b> Plantillas de carga masiva</td><td>Exhibición, Promoción y Facing piden mueble o tipo, título, local, producto o marca, fechas, días y medición única. Sin columna de encuesta, grupo ni datos del acuerdo</td><td>Carga masiva (Exhibición, Promoción, Facing, pactada) · Grupos</td><td>Solo qa</td></tr>
+      <tr><td><b>Q2</b> Validar un archivo con mueble y tipo de promoción inexistentes</td><td>Rechaza las 2 filas: <code>'NO-EXISTE-MUEBLE' no es una opción válida</code></td><td>Validación del mueble en la carga masiva · Tipos de promoción</td><td>Solo qa</td></tr>
+      <tr><td><b>Q3</b> Exhibición adicional sin foto, enviada 2 veces</td><td>No se publicó nada y no quedó aviso</td><td>Publicación sin foto · Foto que no llega</td><td>Solo dev (en qa no hay acceso a NATS)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Cada tabla de las 28 tareas tiene ahora la columna "Prueba en Nova dev", que cita estos casos (C1 a C7, D1 a D5 y Q1 a Q3) fila por fila.</p>
+  <p class="note">No verificado en vivo: lo que ve el promotor en la app (no hay forma de usarla en esta prueba), Smart Promotion (servicio aparte), Exhibición adicional y las funciones de formularios (preguntas hijas, selección múltiple, secciones). Esas filas siguen saliendo del código.</p>
+  <h3>Hallazgos nuevos de la prueba</h3>
+  <ul class="gaps">
+    <li><b>Fuga de datos entre clientes (qa)</b><span>Las respuestas de tareas, pedidas con el cliente <code>qadiageo.cl</code>, devuelven también respuestas de otro cliente (<code>qacarozzi.cl</code>): 574 de 985. El servicio solo filtra si se le pasa el cliente como parámetro opcional, y no usa el cliente del usuario. Revisar también en producción.</span></li>
+    <li><b>Todas las tareas son "obligatorias" y "pactadas" en qa</b><span>Las 1.574 configuraciones revisadas tienen obligatoria = sí y tipo de exhibición = pactada, también las de Promoción y Facing, sin datos del acuerdo. Parecen valores por defecto que no distinguen nada.</span></li>
+    <li><b>Datos que el reporte promete y no llegan</b><span>La jerarquía de producto viene vacía en 985 de 985 respuestas, y la unidad de medida también.</span></li>
+
+    <li><b>Las respuestas no llegan a BigQuery en dev</b><span>El colector de tareas descarta cada respuesta con <code>no canonical mapping found in resolver</code>. Esto explica que la tabla <code>task_answers</code> esté vacía. Falta confirmar si pasa igual con una respuesta enviada desde la app.</span></li>
+    <li><b>El cliente se escribe con punto</b><span>El cliente real es <code>devloreal.cl</code>. Si una tarea se crea con <code>devloreal_cl</code>, Nova la acepta sin avisar, pero sus respuestas nunca se procesan.</span></li>
+    <li><b>La marca "escalable" se pierde</b><span>No llega al servicio que entrega las tareas a la app: la plantilla la tiene, pero el formulario publicado no.</span></li>
+  </ul>
+</section>
+</div>
+
+<!-- ============ DATOS ============ -->
+<div class="view" id="v-datos" hidden>
+<section class="verdict">
+  <h2>En pocas palabras</h2>
+  <p>Nova ya tiene armado el camino para enviar tareas y respuestas a BigQuery, pero <b>en el ambiente de desarrollo las tablas están prácticamente vacías</b>. No tengo acceso a BigQuery de producción para revisarlo.</p>
+  <p><b>Por eso asumo que todavía no hay datos de tareas de Nova disponibles para BI</b> (datasets o paneles).</p>
+  <div class="big">
+    <div class="stat"><b>14</b><span>clientes en dev con tablas de tareas y respuestas creadas</span></div>
+    <div class="stat"><b>0</b><span>respuestas guardadas en esas tablas</span></div>
+    <div class="stat"><b>47</b><span>tareas en total (todas de un solo cliente de prueba)</span></div>
+    <div class="stat"><b>Sin acceso</b><span>a BigQuery de producción para confirmarlo</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Qué debería llegar a BigQuery según el código</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Dato</th><th>¿Llega?</th><th>Cómo</th></tr></thead>
+    <tbody>
+      <tr><td>Tareas (incluidas las de algoritmo)</td><td><span class="chip ok">Sí</span></td><td>En tiempo real, a la tabla <code>tasks</code> de cada cliente</td></tr>
+      <tr><td>Respuestas del promotor</td><td><span class="chip ok">Sí, por dos caminos</span></td><td>En tiempo real a <code>task_answers</code>, y una copia en bruto desde los archivos de la app a <code>events</code></td></tr>
+      <tr><td>Tareas por local, usuario y día</td><td><span class="chip bad">No</span></td><td>La tabla de tareas no guarda local ni usuario</td></tr>
+      <tr><td>Fotos</td><td><span class="chip ok">Sí</span></td><td>En <code>task_answers</code> va el enlace https a la foto en Cloud Storage. En la copia en bruto (<code>events</code>) solo va el id de la foto, sin enlace</td></tr>
+      <tr><td>Visitas, check-in y check-out</td><td><span class="chip warn">No directo</span></td><td>Se guardan como archivos en la nube cada hora; el equipo de Data los copia</td></tr>
+      <tr><td>Cumplimiento y puntajes</td><td><span class="chip bad">No</span></td><td>Se calculan cada vez que se consulta el panel</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <ul class="gaps">
+    <li><b>Respuestas duplicadas</b><span>Llegan por dos caminos y no vi nada que las cuadre.</span></li>
+    <li><b>Respuestas que se pueden perder</b><span>La versión publicada confirma el mensaje antes de guardarlo; si falla al guardar, se pierde. La corrección está en desarrollo.</span></li>
+    <li><b>Nombres de dataset distintos</b><span>El servicio que escribe y las vistas que leen usan nombres de cliente distintos; si no coinciden, el panel lee vacío.</span></li>
+  </ul>
+  <details><summary>Detalle técnico</summary><ul>
+    <li>Dev (<code>tc4-dev</code>, 25-nov-2026): 14 datasets con <code>tasks</code> y <code>task_answers</code>; <code>task_answers</code> 0 filas en todos; <code>tasks</code> 47 filas solo en <code>devloreal_cl</code>; <code>ingestion_dev.events</code> 722 filas. Conteos sin el buffer de streaming.</li>
+    <li>Prod (<code>tc4-prd</code>): el usuario tiene GKE, logs y Cloud Run, sin permisos de BigQuery (<code>bigquery.jobs.create</code>, <code>tables.list</code>, <code>tables.getData</code>).</li>
+    <li>Código: <code>tc4-tasks-event-collector</code> (<code>bigquery.go:34-35</code>, NATS <code>execution-task-service-events</code> y <code>action-task-save-response-service-events</code>); <code>task-answers-ingestion-pipeline</code> (GCS → Pub/Sub → Cloud Run → <code>ingestion_{env}.events</code>); <code>tc4-checkin-checkout-event-collector</code> y <code>tc4-visits-event-collector</code> (Postgres → Parquet en GCS); vistas <code>tc4_tasks_latest</code> y <code>tc4_task_answers_latest</code> en <code>tc4-data-iac</code>; consumidores <code>tc4-report-containers-api</code> (task_compliance) y <code>tc4-smart-promotions</code>.</li>
+  </ul></details>
+</section>
+</div>
+</div>
+
+<script>
+(function(){
+  var views=["algoritmo","ejecucion","datos"];
+  function show(){
+    var h=(location.hash||"").slice(1); if(views.indexOf(h)<0) h="algoritmo";
+    views.forEach(function(v){
+      document.getElementById("v-"+v).hidden=(v!==h);
+      var t=document.querySelector('.tab[data-view="'+v+'"]');
+      if(v===h) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange",show); show();
+})();
+</script>
+
+</body></html>

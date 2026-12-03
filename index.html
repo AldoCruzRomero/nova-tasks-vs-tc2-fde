@@ -458,6 +458,7 @@
         <span>Diciembre 2026</span>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
+        <a href="artefacto.html" class="btn-action" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; color:var(--text);">📄 Artefacto Claude</a>
         <button class="btn-action" onclick="toggleTheme()" id="themeBtn">☀️ Modo Claro</button>
         <button class="btn-action" onclick="window.print()">🖨️ Imprimir / PDF</button>
       </div>
@@ -604,6 +605,18 @@
                   La plantilla de importador (<code>tc4-execution-importer-service</code>) tiene columna directa de <code>Producto</code> junto a tienda y fechas.
                 </td>
                 <td><span class="badge badge-success">E9 / P7</span></td>
+              </tr>
+              <tr>
+                <td><strong>Vigencia y Expiración</strong></td>
+                <td>
+                  <strong>Jornada Diaria Estricta (05:00 a fin de turno):</strong><br>
+                  La tarea se abre a las 05:00 AM y expira irrevocablemente con la última marca de asistencia del día en el local (<code>tareasv2.py:164-183</code>). Su vigencia muere con la jornada presencial del promotor.
+                </td>
+                <td>
+                  <strong>Hardcode 2 Días ("Hoy y Mañana"):</strong><br>
+                  El backend emite la tarea como evento único de 1 día (<code>ONCE</code> en <code>algorithm_task.go:117-119</code>). Sin embargo, la <strong>vigencia de 2 días nace en el adaptador móvil</strong> (<code>interpreter/index.ts:331-335, 572-574</code>), que fuerza <code>end_date: dayjs().add(1, "day")</code> y <code>frequency_type: "DAILY"</code> como fallback técnico para poblar <code>startAt</code> y <code>expireIn</code> en el esquema Avro (<code>teamcore-task-v1.json</code>) ante la falta de scheduling en gRPC.
+                </td>
+                <td><span class="badge badge-warning">G5 / R9</span></td>
               </tr>
             </tbody>
           </table>

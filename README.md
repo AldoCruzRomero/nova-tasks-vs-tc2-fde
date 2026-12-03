@@ -3,7 +3,8 @@
 > **Dossier Técnico y Dashboard Interactivo**  
 > Análisis del cambio de paradigma en la creación de tareas (de **Categoría y Rol fijo** en tc2 a **SKU puntual y Sala compartida** en Nova) y sus implicancias en la integridad analítica de **Foto del Éxito (Perfect Store)** en BigQuery y SQLMesh.
 
-🌐 **Artefacto Web Online:** [https://aldocruzromero.github.io/nova-tasks-vs-tc2-fde/](https://aldocruzromero.github.io/nova-tasks-vs-tc2-fde/)
+🌐 **Artefacto Web Online:** [https://aldocruzromero.github.io/nova-tasks-vs-tc2-fde/](https://aldocruzromero.github.io/nova-tasks-vs-tc2-fde/)  
+📄 **Comparativa Editorial Claude:** [https://aldocruzromero.github.io/nova-tasks-vs-tc2-fde/artefacto.html](https://aldocruzromero.github.io/nova-tasks-vs-tc2-fde/artefacto.html)
 
 ---
 
